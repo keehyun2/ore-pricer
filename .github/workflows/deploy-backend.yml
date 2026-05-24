@@ -27,7 +27,7 @@ jobs:
       - name: Build backend
         run: |
           cd backend
-          go build -ldflags="-s -w" -o orefed
+          CGO_ENABLED=0 go build -ldflags="-s -w" -o orefed
 
       - name: Setup SSH
         run: |
