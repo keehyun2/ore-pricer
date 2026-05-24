@@ -91,13 +91,13 @@ jobs:
 
             echo "#### CONFIGURING ENVIRONMENT ####"
             # Create .env file for production
-            cat > $APP_DIR/.env << EOF
+            cat > $APP_DIR/.env << 'ENVFILE'
 ORE_PATH=/home/ore/build/App/ore
-WORK_DIR=$APP_DIR/working
+WORK_DIR=$HOME/orefed/working
 PORT=8100
 DEFAULT_EXAMPLE=IRSwap
 EXAMPLES=[{"name":"IRSwap","dir":"/home/ore/Examples/Academy/TA002_IR_Swap","oreFile":"ore.xml"},{"name":"OIS-consistency","dir":"/home/ore/Examples/CurveBuilding","oreFile":"ore_consistency_ois.xml"}]
-EOF
+ENVFILE
 
             echo "#### STARTING OREFED ####"
             cd $APP_DIR
