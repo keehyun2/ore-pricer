@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"strings"
 
 	"ore-web-app/models"
 )
@@ -34,44 +35,59 @@ func (h *ConfigHandler) GetConfig(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(config)
 }
 
+func (h *ConfigHandler) ListExamples(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	examples := h.state.Config.GetAvailableExamples()
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]interface{}{
+		"examples": examples,
+	})
+}
+
 func (h *ConfigHandler) SwitchExample(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
 
-	var req struct {
-		Example string `json:"example"`
-	}
+	exampleName := strings.TrimPrefix(r.URL.Path, "/api/examples/")
+	exampleName = strings.SplitN(exampleName, "/", 2)[0]
 
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		log.Printf("Error decoding switch request: %v", err)
-		http.Error(w, err.Error(), http.StatusBadRequest)
-		return
-	}
-
-	log.Printf("Switching example from '%s' to '%s'", h.state.Config.CurrentExample, req.Example)
-
-	if _, ok := h.state.Config.GetExampleConfig(req.Example); !ok {
-		log.Printf("Unknown example requested: %s", req.Example)
+	if exampleName == "" {
+		log.Printf("Example name required in path")
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusBadRequest)
 		json.NewEncoder(w).Encode(map[string]string{
-			"error": fmt.Sprintf("Unknown example: %s", req.Example),
+			"error": "Example name required",
+			"usage": "POST /api/examples/{exampleName}",
+		})
+		return
+	}
+
+	log.Printf("Switching example from '%s' to '%s'", h.state.Config.CurrentExample, exampleName)
+
+	if _, ok := h.state.Config.GetExampleConfig(exampleName); !ok {
+		log.Printf("Unknown example requested: %s", exampleName)
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusBadRequest)
+		json.NewEncoder(w).Encode(map[string]string{
+			"error": fmt.Sprintf("Unknown example: %s", exampleName),
 			"available": fmt.Sprintf("%v", h.state.Config.GetAvailableExamples()),
 		})
 		return
 	}
 
-	if err := h.state.Config.SwitchExample(req.Example); err != nil {
+	if err := h.state.Config.SwitchExample(exampleName); err != nil {
 		log.Printf("Error switching example: %v", err)
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusInternalServerError)
 		json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
 		return
 	}
-
-	h.state.LastRunResult = nil
 
 	log.Printf("Successfully switched to example '%s'", h.state.Config.CurrentExample)
 	w.Header().Set("Content-Type", "application/json")

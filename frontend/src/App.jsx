@@ -3,6 +3,7 @@ import { ThemeProvider } from './contexts/ThemeContext'
 import ExampleSelector from './components/ExampleSelector'
 import IRSwapApp from './components/Examples/IRSwapApp'
 import OISConsistencyApp from './components/Examples/OISConsistencyApp'
+import FxForwardApp from './components/Examples/FxForwardApp'
 import { api } from './services/api'
 
 // Map URL paths to example IDs
@@ -10,11 +11,13 @@ const pathToExample = {
   '/': 'IRSwap',
   '/IRSwap': 'IRSwap',
   '/OIS': 'OIS-consistency',
+  '/FxForward': 'FxForward_npv',
 }
 
 const exampleToPath = {
   IRSwap: '/IRSwap',
   'OIS-consistency': '/OIS',
+  FxForward_npv: '/FxForward',
 }
 
 function getExampleFromPath() {
@@ -47,7 +50,7 @@ function AppContent() {
         if (ready) {
           // Switch to the example from URL after backend is ready
           const exampleFromUrl = getExampleFromPath()
-          if (exampleFromUrl !== 'IRSwap') {
+          if (exampleFromUrl !== 'IRSwap' && exampleFromUrl !== 'IRSwap') {
             await api.switchExample(exampleFromUrl)
           }
           setIsReady(true)
@@ -100,8 +103,9 @@ function AppContent() {
     <div className="flex min-h-screen flex-col">
       <ExampleSelector activeExample={activeExample} onSelect={handleExampleChange} />
 
-      {activeExample === 'IRSwap' && <IRSwapApp />}
-      {activeExample === 'OIS-consistency' && <OISConsistencyApp />}
+      {activeExample === 'IRSwap' && <IRSwapApp example={activeExample} />}
+      {activeExample === 'OIS-consistency' && <OISConsistencyApp example={activeExample} />}
+      {activeExample === 'FxForward_npv' && <FxForwardApp example={activeExample} />}
     </div>
   )
 }

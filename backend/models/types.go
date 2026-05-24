@@ -151,11 +151,11 @@ type ExampleConfig struct {
 
 type AppState struct {
 	Config      *Config
-	LastRunResult *RunResult
+	RunResults   map[string]*RunResult
 }
 
 func NewAppState() *AppState {
 	return &AppState{
-		LastRunResult: nil,
+		RunResults: make(map[string]*RunResult),
 	}
 }

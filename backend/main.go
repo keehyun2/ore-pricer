@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"strings"
 
 	"ore-web-app/config"
 	"ore-web-app/handlers"
@@ -39,15 +40,67 @@ func main() {
 
 	mux := http.NewServeMux()
 
-	mux.HandleFunc("/api/input/files", inputHandler.ListFiles)
-	mux.HandleFunc("/api/input/", inputHandler.HandleFile)
-	mux.HandleFunc("/api/input/reset", inputHandler.ResetFiles)
-	mux.HandleFunc("/api/run", runHandler.Run)
-	mux.HandleFunc("/api/results", runHandler.GetResults)
+	// Handle /api/examples (no trailing slash) for list examples
+	mux.HandleFunc("/api/examples", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet {
+			configHandler.ListExamples(w, r)
+			return
+		}
+		http.NotFound(w, r)
+	})
+
+	// Handle /api/examples/ (with trailing slash) for subpaths
+	mux.HandleFunc("/api/examples/", func(w http.ResponseWriter, r *http.Request) {
+		path := r.URL.Path
+
+		if r.Method == http.MethodGet && path == "/api/examples/" {
+			configHandler.ListExamples(w, r)
+			return
+		}
+
+		if r.Method == http.MethodPost {
+			suffix := strings.TrimPrefix(path, "/api/examples/")
+			if !strings.Contains(suffix, "/") {
+				configHandler.SwitchExample(w, r)
+				return
+			}
+		}
+
+		if strings.Contains(path, "/input/files") {
+			inputHandler.ListFiles(w, r)
+			return
+		}
+
+		if strings.Contains(path, "/input/") {
+			inputHandler.HandleFile(w, r)
+			return
+		}
+
+		if strings.Contains(path, "/reset") {
+			inputHandler.ResetFiles(w, r)
+			return
+		}
+
+		if strings.Contains(path, "/run") {
+			runHandler.Run(w, r)
+			return
+		}
+
+		if strings.Contains(path, "/results") {
+			runHandler.GetResults(w, r)
+			return
+		}
+
+		if strings.Contains(path, "/fred/update") {
+			fredHandler.UpdateMarket(w, r)
+			return
+		}
+
+		http.NotFound(w, r)
+	})
+
 	mux.HandleFunc("/api/config", configHandler.GetConfig)
-	mux.HandleFunc("/api/example/switch", configHandler.SwitchExample)
 	mux.HandleFunc("/api/fred/rates", fredHandler.GetRates)
-	mux.HandleFunc("/api/fred/update", fredHandler.UpdateMarket)
 
 	handler := middleware.CORS(mux)
 

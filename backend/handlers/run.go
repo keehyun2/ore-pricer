@@ -3,6 +3,7 @@ package handlers
 import (
 	"encoding/json"
 	"net/http"
+	"strings"
 
 	"ore-web-app/models"
 	"ore-web-app/services"
@@ -16,14 +17,39 @@ func NewRunHandler(state *models.AppState) *RunHandler {
 	return &RunHandler{state: state}
 }
 
+func (h *RunHandler) extractExampleFromPath(path string) string {
+	parts := strings.Split(strings.TrimPrefix(path, "/api/examples/"), "/")
+	if len(parts) > 0 {
+		return parts[0]
+	}
+	return ""
+}
+
 func (h *RunHandler) Run(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
 
+	exampleName := h.extractExampleFromPath(r.URL.Path)
+	if exampleName == "" {
+		http.Error(w, "Example name required", http.StatusBadRequest)
+		return
+	}
+
+	if _, ok := h.state.Config.GetExampleConfig(exampleName); !ok {
+		http.Error(w, "Unknown example: "+exampleName, http.StatusBadRequest)
+		return
+	}
+
+	prevExample := h.state.Config.CurrentExample
+	h.state.Config.CurrentExample = exampleName
+
 	result := services.RunORE(h.state.Config)
-	h.state.LastRunResult = result
+
+	h.state.Config.CurrentExample = prevExample
+
+	h.state.RunResults[exampleName] = result
 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(result)
@@ -35,11 +61,18 @@ func (h *RunHandler) GetResults(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if h.state.LastRunResult == nil {
-		http.Error(w, "No results available", http.StatusNotFound)
+	exampleName := h.extractExampleFromPath(r.URL.Path)
+	if exampleName == "" {
+		http.Error(w, "Example name required", http.StatusBadRequest)
+		return
+	}
+
+	result, ok := h.state.RunResults[exampleName]
+	if !ok || result == nil {
+		http.Error(w, "No results available for example: "+exampleName, http.StatusNotFound)
 		return
 	}
 
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(h.state.LastRunResult)
+	json.NewEncoder(w).Encode(result)
 }

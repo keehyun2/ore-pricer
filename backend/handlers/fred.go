@@ -3,6 +3,7 @@ package handlers
 import (
 	"encoding/json"
 	"net/http"
+	"strings"
 
 	"ore-web-app/models"
 	"ore-web-app/services"
@@ -14,6 +15,14 @@ type FREDHandler struct {
 
 func NewFREDHandler(state *models.AppState) *FREDHandler {
 	return &FREDHandler{state: state}
+}
+
+func (h *FREDHandler) extractExampleFromPath(path string) string {
+	parts := strings.Split(strings.TrimPrefix(path, "/api/examples/"), "/")
+	if len(parts) > 0 {
+		return parts[0]
+	}
+	return ""
 }
 
 func (h *FREDHandler) GetRates(w http.ResponseWriter, r *http.Request) {
@@ -55,6 +64,17 @@ func (h *FREDHandler) UpdateMarket(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	exampleName := h.extractExampleFromPath(r.URL.Path)
+	if exampleName == "" {
+		http.Error(w, "Example name required", http.StatusBadRequest)
+		return
+	}
+
+	if _, ok := h.state.Config.GetExampleConfig(exampleName); !ok {
+		http.Error(w, "Unknown example: "+exampleName, http.StatusBadRequest)
+		return
+	}
+
 	if h.state.Config.FREDAPIKey == "" {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusServiceUnavailable)
@@ -71,7 +91,13 @@ func (h *FREDHandler) UpdateMarket(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	prevExample := h.state.Config.CurrentExample
+	h.state.Config.CurrentExample = exampleName
+
 	rates, asofDate, marketContent, curveConfigContent, err := services.UpdateMarketFromFRED(req.SeriesIDs, h.state.Config)
+
+	h.state.Config.CurrentExample = prevExample
+
 	if err != nil {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusInternalServerError)

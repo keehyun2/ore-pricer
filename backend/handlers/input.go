@@ -19,13 +19,31 @@ func NewInputHandler(state *models.AppState) *InputHandler {
 	return &InputHandler{state: state}
 }
 
+func (h *InputHandler) extractExampleFromPath(path string) string {
+	parts := strings.Split(strings.TrimPrefix(path, "/api/examples/"), "/")
+	if len(parts) > 0 {
+		return parts[0]
+	}
+	return ""
+}
+
+func (h *InputHandler) getExampleWorkDir(exampleName string) string {
+	return filepath.Join(h.state.Config.WorkDir, exampleName)
+}
+
 func (h *InputHandler) ListFiles(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
 
-	workInputDir := filepath.Join(h.state.Config.GetExampleWorkDir(), h.state.Config.InputDir)
+	exampleName := h.extractExampleFromPath(r.URL.Path)
+	if exampleName == "" {
+		http.Error(w, "Example name required", http.StatusBadRequest)
+		return
+	}
+
+	workInputDir := filepath.Join(h.getExampleWorkDir(exampleName), h.state.Config.InputDir)
 
 	files, err := services.ListFiles(workInputDir)
 	if err != nil {
@@ -40,13 +58,21 @@ func (h *InputHandler) ListFiles(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *InputHandler) HandleFile(w http.ResponseWriter, r *http.Request) {
-	filename := strings.TrimPrefix(r.URL.Path, "/api/input/")
-	if filename == "" || filename == "reset" {
+	exampleName := h.extractExampleFromPath(r.URL.Path)
+	if exampleName == "" {
+		http.Error(w, "Example name required", http.StatusBadRequest)
+		return
+	}
+
+	pathSuffix := strings.TrimPrefix(r.URL.Path, "/api/examples/"+exampleName+"/input/")
+	filename := strings.TrimSuffix(pathSuffix, "/")
+
+	if filename == "" {
 		http.Error(w, "Filename required", http.StatusBadRequest)
 		return
 	}
 
-	filePath := filepath.Join(h.state.Config.GetExampleWorkDir(), h.state.Config.InputDir, filename)
+	filePath := filepath.Join(h.getExampleWorkDir(exampleName), h.state.Config.InputDir, filename)
 
 	switch r.Method {
 	case http.MethodGet:
@@ -57,7 +83,7 @@ func (h *InputHandler) HandleFile(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		log.Printf("Serving file: %s", filename)
+		log.Printf("Serving file: %s for example: %s", filename, exampleName)
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(models.FileContent{
 			Filename: filename,
@@ -78,7 +104,7 @@ func (h *InputHandler) HandleFile(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		log.Printf("Updated file: %s", filename)
+		log.Printf("Updated file: %s for example: %s", filename, exampleName)
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
 
@@ -93,16 +119,23 @@ func (h *InputHandler) ResetFiles(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	log.Printf("Resetting input files for example '%s'", h.state.Config.CurrentExample)
-	ex, ok := h.state.Config.GetExampleConfig(h.state.Config.CurrentExample)
+	exampleName := h.extractExampleFromPath(r.URL.Path)
+	if exampleName == "" {
+		http.Error(w, "Example name required", http.StatusBadRequest)
+		return
+	}
+
+	log.Printf("Resetting input files for example '%s'", exampleName)
+	ex, ok := h.state.Config.GetExampleConfig(exampleName)
 	if !ok {
-		log.Printf("Unknown example: %s", h.state.Config.CurrentExample)
+		log.Printf("Unknown example: %s", exampleName)
 		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusInternalServerError)
+		w.WriteHeader(http.StatusBadRequest)
 		json.NewEncoder(w).Encode(map[string]string{"error": "unknown example"})
 		return
 	}
-	if err := services.InitWorkingDirForExample(h.state.Config.CurrentExample, ex.Dir, ex.OREFile, h.state.Config); err != nil {
+
+	if err := services.InitWorkingDirForExample(exampleName, ex.Dir, ex.OREFile, h.state.Config); err != nil {
 		log.Printf("Error resetting input files: %v", err)
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusInternalServerError)
@@ -110,7 +143,9 @@ func (h *InputHandler) ResetFiles(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	log.Printf("Input files reset successfully for example '%s'", h.state.Config.CurrentExample)
+	delete(h.state.RunResults, exampleName)
+
+	log.Printf("Input files reset successfully for example '%s'", exampleName)
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(map[string]string{"status": "ok", "message": "Input files reset to original"})
 }
