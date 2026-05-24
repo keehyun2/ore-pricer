@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import PropTypes from 'prop-types'
 import { Tabs, Tab } from '../Tabs'
 import FileSelector from '../InputEditor/FileSelector'
 import FileEditor from '../InputEditor/FileEditor'
@@ -37,7 +38,7 @@ const OIS_CONSISTENCY_DESCRIPTION = (
   </div>
 )
 
-function OISConsistencyApp() {
+function OISConsistencyApp({ example }) {
   const { prismTheme, setPrismTheme } = useTheme()
   const [filteredFiles, setFilteredFiles] = useState([])
   const [selectedFile, setSelectedFile] = useState('ore.xml')
@@ -59,7 +60,7 @@ function OISConsistencyApp() {
 
   const loadFiles = async () => {
     try {
-      const fileList = await api.getInputFiles()
+      const fileList = await api.getInputFiles(example)
       // Filter to show OIS Consistency related files first, then others
       const oisFiles = fileList.filter((f) =>
         OIS_CONSISTENCY_FILES.some((oisFile) => f.includes(oisFile))
@@ -78,7 +79,7 @@ function OISConsistencyApp() {
     setShowLog(false)
     setActiveTab('Output Results')
     try {
-      const result = await api.runORE()
+      const result = await api.runORE(example)
       setResults(result)
     } catch (error) {
       setResults({
@@ -101,7 +102,7 @@ function OISConsistencyApp() {
     }
     setResetting(true)
     try {
-      await api.resetInputFiles()
+      await api.resetInputFiles(example)
       setEditorKey((prev) => prev + 1)
       setResults(null)
     } catch (error) {
@@ -182,7 +183,9 @@ function OISConsistencyApp() {
                 {useFormEditor ? (
                   <FormEditor
                     key={`${selectedFile}-${editorKey}`}
+                    example={example}
                     filename={selectedFile}
+                    editorKey={editorKey}
                     onSave={handleSave}
                     showHeader={false}
                     onHasChangesChange={setHasFileChanges}
@@ -193,11 +196,13 @@ function OISConsistencyApp() {
                 ) : (
                   <FileEditor
                     key={`${selectedFile}-${editorKey}`}
+                    example={example}
                     filename={selectedFile}
+                    editorKey={editorKey}
                     onSave={handleSave}
                     showHeader={false}
                     prismTheme={prismTheme}
-                    onHasFileChangesChange={setHasFileChanges}
+                    onHasChangesChange={setHasFileChanges}
                     saveTrigger={saveTrigger}
                     resetTrigger={resetTrigger}
                     onSaveComplete={() => setFileSaving(false)}
@@ -269,6 +274,10 @@ function OISConsistencyApp() {
       </Tab>
     </Tabs>
   )
+}
+
+OISConsistencyApp.propTypes = {
+  example: PropTypes.string.isRequired,
 }
 
 export default OISConsistencyApp

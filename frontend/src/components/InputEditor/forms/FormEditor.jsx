@@ -15,7 +15,9 @@ import {
 } from '../../../utils/xmlParser'
 
 function FormEditor({
+  example,
   filename,
+  editorKey,
   onSave,
   showHeader = true,
   onHasChangesChange,
@@ -31,12 +33,12 @@ function FormEditor({
 
   useEffect(() => {
     loadFile()
-  }, [filename])
+  }, [filename, editorKey])
 
   const loadFile = async () => {
     setLoading(true)
     try {
-      const fileData = await api.getInputFile(filename)
+      const fileData = await api.getInputFile(example, filename)
       setOriginalXML(fileData.content)
 
       // Parse XML based on filename
@@ -96,6 +98,12 @@ function FormEditor({
   }, [resetTrigger])
 
   const handleSave = async () => {
+    if (!data) {
+      setMessage({ type: 'error', text: 'Cannot save empty file' })
+      setTimeout(() => setMessage(null), 2000)
+      if (onSaveComplete) onSaveComplete()
+      return
+    }
     setSaving(true)
     try {
       let xmlContent
@@ -113,7 +121,7 @@ function FormEditor({
           throw new Error('Unsupported file type for form editing')
       }
 
-      await api.updateInputFile(filename, xmlContent)
+      await api.updateInputFile(example, filename, xmlContent)
       setOriginalXML(xmlContent)
       setMessage({ type: 'success', text: 'File saved successfully' })
       setTimeout(() => setMessage(null), 2000)
@@ -121,6 +129,7 @@ function FormEditor({
       if (onSaveComplete) onSaveComplete()
     } catch (error) {
       setMessage({ type: 'error', text: `Failed to save file: ${error.message}` })
+      if (onSaveComplete) onSaveComplete()
     } finally {
       setSaving(false)
     }
@@ -152,7 +161,9 @@ function FormEditor({
 }
 
 FormEditor.propTypes = {
+  example: PropTypes.string.isRequired,
   filename: PropTypes.string.isRequired,
+  editorKey: PropTypes.number,
   onSave: PropTypes.func,
   showHeader: PropTypes.bool,
   onHasChangesChange: PropTypes.func,

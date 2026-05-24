@@ -49,3 +49,6 @@ go.work
 
 __debug*
 
+
+# Local Netlify folder
+.netlify

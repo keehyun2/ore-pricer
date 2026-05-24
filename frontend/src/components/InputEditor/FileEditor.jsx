@@ -5,7 +5,9 @@ import CodeEditor from './CodeEditor'
 import Message from '../ui/Message'
 
 function FileEditor({
+  example,
   filename,
+  editorKey,
   onSave,
   showHeader = true,
   prismTheme,
@@ -22,12 +24,12 @@ function FileEditor({
 
   useEffect(() => {
     loadFile()
-  }, [filename])
+  }, [filename, editorKey])
 
   const loadFile = async () => {
     setLoading(true)
     try {
-      const data = await api.getInputFile(filename)
+      const data = await api.getInputFile(example, filename)
       setContent(data.content)
       setOriginalContent(data.content)
       setMessage(null)
@@ -59,9 +61,15 @@ function FileEditor({
   }, [resetTrigger, originalContent])
 
   const handleSave = async () => {
+    if (!content || content.trim() === '') {
+      setMessage({ type: 'error', text: 'Cannot save empty file' })
+      setTimeout(() => setMessage(null), 2000)
+      if (onSaveComplete) onSaveComplete()
+      return
+    }
     setSaving(true)
     try {
-      await api.updateInputFile(filename, content)
+      await api.updateInputFile(example, filename, content)
       setOriginalContent(content)
       setMessage({ type: 'success', text: 'File saved successfully' })
       setTimeout(() => setMessage(null), 2000)
@@ -69,6 +77,7 @@ function FileEditor({
       if (onSaveComplete) onSaveComplete()
     } catch (error) {
       setMessage({ type: 'error', text: `Failed to save file: ${error.message}` })
+      if (onSaveComplete) onSaveComplete()
     } finally {
       setSaving(false)
     }
@@ -94,7 +103,9 @@ function FileEditor({
 }
 
 FileEditor.propTypes = {
+  example: PropTypes.string.isRequired,
   filename: PropTypes.string.isRequired,
+  editorKey: PropTypes.number,
   onSave: PropTypes.func,
   showHeader: PropTypes.bool,
   prismTheme: PropTypes.string,

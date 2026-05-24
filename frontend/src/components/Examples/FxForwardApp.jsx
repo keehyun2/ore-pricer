@@ -165,6 +165,7 @@ function FxForwardApp({ example }) {
                   key={`${selectedFile}-${editorKey}`}
                   example={example}
                   filename={selectedFile}
+                  editorKey={editorKey}
                   onSave={handleSave}
                   showHeader={false}
                   prismTheme={prismTheme}

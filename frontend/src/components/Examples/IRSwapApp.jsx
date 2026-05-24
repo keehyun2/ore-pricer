@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import PropTypes from 'prop-types'
 import { Tabs, Tab } from '../Tabs'
 import FileSelector from '../InputEditor/FileSelector'
 import FileEditor from '../InputEditor/FileEditor'
@@ -14,7 +15,7 @@ import { THEME_OPTIONS } from '../InputEditor/CodeEditor'
 import { FORM_EDITABLE_FILES, BUTTON_LABELS } from '../../constants/ui'
 import { useTheme } from '../../contexts/ThemeContext'
 
-function IRSwapApp() {
+function IRSwapApp({ example }) {
   const { prismTheme, setPrismTheme } = useTheme()
   const [files, setFiles] = useState([])
   const [selectedFile, setSelectedFile] = useState('irswap.xml')
@@ -36,7 +37,7 @@ function IRSwapApp() {
 
   const loadFiles = async () => {
     try {
-      const fileList = await api.getInputFiles()
+      const fileList = await api.getInputFiles(example)
       setFiles(fileList)
     } catch (error) {
       console.error('Failed to load files:', error)
@@ -48,7 +49,7 @@ function IRSwapApp() {
     setShowLog(false)
     setActiveTab('Output Results')
     try {
-      const result = await api.runORE()
+      const result = await api.runORE(example)
       setResults(result)
     } catch (error) {
       setResults({
@@ -71,7 +72,7 @@ function IRSwapApp() {
     }
     setResetting(true)
     try {
-      await api.resetInputFiles()
+      await api.resetInputFiles(example)
       setEditorKey((prev) => prev + 1)
       setResults(null)
     } catch (error) {
@@ -146,7 +147,9 @@ function IRSwapApp() {
               {useFormEditor ? (
                 <FormEditor
                   key={`${selectedFile}-${editorKey}`}
+                  example={example}
                   filename={selectedFile}
+                  editorKey={editorKey}
                   onSave={handleSave}
                   showHeader={false}
                   onHasChangesChange={setHasFileChanges}
@@ -157,11 +160,13 @@ function IRSwapApp() {
               ) : (
                 <FileEditor
                   key={`${selectedFile}-${editorKey}`}
+                  example={example}
                   filename={selectedFile}
+                  editorKey={editorKey}
                   onSave={handleSave}
                   showHeader={false}
                   prismTheme={prismTheme}
-                  onHasFileChangesChange={setHasFileChanges}
+                  onHasChangesChange={setHasFileChanges}
                   saveTrigger={saveTrigger}
                   resetTrigger={resetTrigger}
                   onSaveComplete={() => setFileSaving(false)}
@@ -217,6 +222,10 @@ function IRSwapApp() {
       </Tab>
     </Tabs>
   )
+}
+
+IRSwapApp.propTypes = {
+  example: PropTypes.string.isRequired,
 }
 
 export default IRSwapApp
