@@ -93,7 +93,7 @@ jobs:
             # Create .env file for production
             cat > $APP_DIR/.env << 'ENVFILE'
 ORE_PATH=/home/ore/build/App/ore
-WORK_DIR=$HOME/orefed/working
+WORK_DIR=/home/ubuntu/orefed/working
 PORT=8100
 DEFAULT_EXAMPLE=IRSwap
 EXAMPLES=[{"name":"IRSwap","dir":"/home/ore/Examples/Academy/TA002_IR_Swap","oreFile":"ore.xml"},{"name":"OIS-consistency","dir":"/home/ore/Examples/CurveBuilding","oreFile":"ore_consistency_ois.xml"}]
