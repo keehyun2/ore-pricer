@@ -89,6 +89,16 @@ jobs:
               exit 1
             fi
 
+            echo "#### CONFIGURING ENVIRONMENT ####"
+            # Create .env file for production
+            cat > $APP_DIR/.env << EOF
+ORE_PATH=/home/ore/build/App/ore
+WORK_DIR=$APP_DIR/working
+PORT=8100
+DEFAULT_EXAMPLE=IRSwap
+EXAMPLES=[{"name":"IRSwap","dir":"/home/ore/Examples/Academy/TA002_IR_Swap","oreFile":"ore.xml"},{"name":"OIS-consistency","dir":"/home/ore/Examples/CurveBuilding","oreFile":"ore_consistency_ois.xml"}]
+EOF
+
             echo "#### STARTING OREFED ####"
             cd $APP_DIR
             nohup ./orefed > $LOG_DIR/orefed.log 2>&1 &
