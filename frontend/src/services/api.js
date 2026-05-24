@@ -2,49 +2,59 @@ import axios from 'axios'
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api'
 
+const apiClient = axios.create({
+  baseURL: API_BASE,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+})
+
 export const api = {
-  getInputFiles: async () => {
-    const response = await axios.get(`${API_BASE}/input/files`)
+  getExamples: async () => {
+    const response = await apiClient.get('/examples')
     return response.data
   },
 
-  getInputFile: async (filename) => {
-    const response = await axios.get(`${API_BASE}/input/${filename}`)
+  switchExample: async (example) => {
+    const response = await apiClient.post(`/examples/${example}`)
     return response.data
   },
 
-  updateInputFile: async (filename, content) => {
-    const response = await axios.post(`${API_BASE}/input/${filename}`, {
+  getInputFiles: async (example) => {
+    const response = await apiClient.get(`/examples/${example}/input/files`)
+    return response.data
+  },
+
+  getInputFile: async (example, filename) => {
+    const response = await apiClient.get(`/examples/${example}/input/${filename}`)
+    return response.data
+  },
+
+  updateInputFile: async (example, filename, content) => {
+    const response = await apiClient.post(`/examples/${example}/input/${filename}`, {
       filename,
       content,
     })
     return response.data
   },
 
-  runORE: async () => {
-    const response = await axios.post(`${API_BASE}/run`)
+  runORE: async (example) => {
+    const response = await apiClient.post(`/examples/${example}/run`)
     return response.data
   },
 
-  getResults: async () => {
-    const response = await axios.get(`${API_BASE}/results`)
+  getResults: async (example) => {
+    const response = await apiClient.get(`/examples/${example}/results`)
     return response.data
   },
 
-  resetInputFiles: async () => {
-    const response = await axios.post(`${API_BASE}/input/reset`)
+  resetInputFiles: async (example) => {
+    const response = await apiClient.post(`/examples/${example}/reset`)
     return response.data
   },
 
   getConfig: async () => {
-    const response = await axios.get(`${API_BASE}/config`)
-    return response.data
-  },
-
-  switchExample: async (example) => {
-    const response = await axios.post(`${API_BASE}/example/switch`, {
-      example,
-    })
+    const response = await apiClient.get('/config')
     return response.data
   },
 }
