@@ -1,0 +1,103 @@
+name: Deploy Backend
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - 'backend/**'
+      - '.github/workflows/deploy-backend.yml'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+          cache: true
+          cache-dependency-path: backend/go.mod
+
+      - name: Build backend
+        run: |
+          cd backend
+          go build -ldflags="-s -w" -o orefed
+
+      - name: Setup SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan -H ${{ secrets.SSH_HOST }} >> ~/.ssh/known_hosts
+
+      - name: Deploy to server
+        run: |
+          ssh -i ~/.ssh/id_rsa ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} << 'ENDSSH'
+            set -e
+
+            # Stop existing service
+            sudo systemctl stop orefed || true
+
+            # Create backup
+            if [ -f /home/ubuntu/orefed/orefed ]; then
+              sudo cp /home/ubuntu/orefed/orefed /home/ubuntu/orefed/orefed.backup
+            fi
+
+            # Ensure directory exists
+            sudo mkdir -p /home/ubuntu/orefed
+
+          ENDSSH
+
+      - name: Upload binary
+        run: |
+          scp -i ~/.ssh/id_rsa backend/orefed ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:/tmp/orefed
+
+      - name: Install and restart service
+        run: |
+          ssh -i ~/.ssh/id_rsa ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} << 'ENDSSH'
+            set -e
+
+            # Move binary to deployment directory
+            sudo mv /tmp/orefed /home/ubuntu/orefed/orefed
+            sudo chmod +x /home/ubuntu/orefed/orefed
+
+            # Copy .env if exists in working directory
+            if [ -f /home/ubuntu/orefed/working/.env.production ]; then
+              sudo cp /home/ubuntu/orefed/working/.env.production /home/ubuntu/orefed/.env
+            fi
+
+            # Create systemd service if not exists
+            if [ ! -f /etc/systemd/system/orefed.service ]; then
+            sudo tee /etc/systemd/system/orefed.service > /dev/null << 'EOF'
+          [Unit]
+          Description=ORE Backend Service
+          After=network.target
+
+          [Service]
+          Type=simple
+          User=ubuntu
+          WorkingDirectory=/home/ubuntu/orefed
+          ExecStart=/home/ubuntu/orefed/orefed
+          Restart=always
+          RestartSec=10
+          Environment=PORT=8100
+
+          [Install]
+          WantedBy=multi-user.target
+          EOF
+              sudo systemctl daemon-reload
+            fi
+
+            # Start service
+            sudo systemctl enable orefed
+            sudo systemctl start orefed
+
+            # Check status
+            sudo systemctl status orefed --no-pager
+          ENDSSH
