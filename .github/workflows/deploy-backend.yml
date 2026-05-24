@@ -91,6 +91,7 @@ jobs:
 
             echo "#### STARTING OREFED ####"
             cd $APP_DIR
+            export LD_LIBRARY_PATH=/home/ore/build/OREAnalytics/orea:/home/ore/build/OREData/ored:/home/ore/build/QuantExt/qle:/home/ore/build/QuantLib/ql:$LD_LIBRARY_PATH
             nohup ./orefed > $LOG_DIR/orefed.log 2>&1 &
 
             NEW_PID=$!
