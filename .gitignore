@@ -3,6 +3,7 @@ backend/working/
 backend/.env
 backend/main
 backend/ore-web-app
+backend/orefed
 
 # Frontend
 node_modules/
