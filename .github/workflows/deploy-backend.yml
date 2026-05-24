@@ -1,12 +1,9 @@
-name: Deploy Backend
+name: Backend Deploy
 
 on:
   push:
-    branches:
-      - master
-    paths:
-      - 'backend/**'
-      - '.github/workflows/deploy-backend.yml'
+    tags:
+      - 'be-v*'
   workflow_dispatch:
 
 jobs:
@@ -25,79 +22,89 @@ jobs:
           cache-dependency-path: backend/go.mod
 
       - name: Build backend
+        working-directory: backend
         run: |
-          cd backend
-          CGO_ENABLED=0 go build -ldflags="-s -w" -o orefed
+          go mod download
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags="-s -w" -o orefed.new
 
-      - name: Setup SSH
-        run: |
-          mkdir -p ~/.ssh
-          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_rsa
-          chmod 600 ~/.ssh/id_rsa
-          ssh-keyscan -H ${{ secrets.SSH_HOST }} >> ~/.ssh/known_hosts
+      - name: Deliver binary to server
+        uses: appleboy/scp-action@master
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          source: "backend/orefed.new"
+          target: "~/orefed"
+          strip_components: 1
+          overwrite: true
 
       - name: Deploy to server
-        run: |
-          ssh -i ~/.ssh/id_rsa ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} << 'ENDSSH'
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
             set -e
 
-            # Stop existing service
-            sudo systemctl stop orefed || true
+            APP_DIR=$HOME/orefed
+            LOG_DIR=$HOME/orefed/logs
+            PID_FILE=$LOG_DIR/orefed.pid
 
-            # Create backup
-            if [ -f /home/ubuntu/orefed/orefed ]; then
-              sudo cp /home/ubuntu/orefed/orefed /home/ubuntu/orefed/orefed.backup
+            mkdir -p $APP_DIR
+            mkdir -p $LOG_DIR
+
+            echo "#### DEPLOYING OREFED ####"
+
+            if [ -f "$PID_FILE" ]; then
+              OLD_PID=$(cat $PID_FILE)
+              if ps -p $OLD_PID > /dev/null 2>&1; then
+                echo "#### STOPPING OLD PROCESS: $OLD_PID ####"
+                kill $OLD_PID
+
+                for i in {1..10}; do
+                  if ! ps -p $OLD_PID > /dev/null 2>&1; then
+                    echo "Process stopped"
+                    break
+                  fi
+                  echo "Waiting for process to stop... ($i/10)"
+                  sleep 1
+                done
+
+                if ps -p $OLD_PID > /dev/null 2>&1; then
+                  echo "Force killing process $OLD_PID"
+                  kill -9 $OLD_PID
+                  sleep 1
+                fi
+              fi
             fi
 
-            # Ensure directory exists
-            sudo mkdir -p /home/ubuntu/orefed
-
-          ENDSSH
-
-      - name: Upload binary
-        run: |
-          scp -i ~/.ssh/id_rsa backend/orefed ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:/tmp/orefed
-
-      - name: Install and restart service
-        run: |
-          ssh -i ~/.ssh/id_rsa ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} << 'ENDSSH'
-            set -e
-
-            # Move binary to deployment directory
-            sudo mv /tmp/orefed /home/ubuntu/orefed/orefed
-            sudo chmod +x /home/ubuntu/orefed/orefed
-
-            # Copy .env if exists in working directory
-            if [ -f /home/ubuntu/orefed/working/.env.production ]; then
-              sudo cp /home/ubuntu/orefed/working/.env.production /home/ubuntu/orefed/.env
+            echo "#### REPLACING BINARY ####"
+            if [ -f "$APP_DIR/orefed.new" ]; then
+              chmod +x $APP_DIR/orefed.new
+              mv -f $APP_DIR/orefed.new $APP_DIR/orefed
+              echo "Binary replaced"
+            else
+              echo "New binary not found: $APP_DIR/orefed.new"
+              exit 1
             fi
 
-            # Create systemd service if not exists
-            if [ ! -f /etc/systemd/system/orefed.service ]; then
-            sudo tee /etc/systemd/system/orefed.service > /dev/null << 'EOF'
-          [Unit]
-          Description=ORE Backend Service
-          After=network.target
+            echo "#### STARTING OREFED ####"
+            cd $APP_DIR
+            nohup ./orefed > $LOG_DIR/orefed.log 2>&1 &
 
-          [Service]
-          Type=simple
-          User=ubuntu
-          WorkingDirectory=/home/ubuntu/orefed
-          ExecStart=/home/ubuntu/orefed/orefed
-          Restart=always
-          RestartSec=10
-          Environment=PORT=8100
+            NEW_PID=$!
+            echo $NEW_PID > $PID_FILE
 
-          [Install]
-          WantedBy=multi-user.target
-          EOF
-              sudo systemctl daemon-reload
+            echo "#### NEW PID: $NEW_PID ####"
+
+            sleep 5
+
+            if ps -p $NEW_PID > /dev/null 2>&1; then
+              echo "OREFED STARTED SUCCESSFULLY"
+            else
+              echo "OREFED FAILED TO START"
+              echo "==== LAST LOG ===="
+              tail -n 50 $LOG_DIR/orefed.log
+              exit 1
             fi
-
-            # Start service
-            sudo systemctl enable orefed
-            sudo systemctl start orefed
-
-            # Check status
-            sudo systemctl status orefed --no-pager
-          ENDSSH
