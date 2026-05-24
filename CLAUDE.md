@@ -124,3 +124,54 @@ backend/
 3. **FRED Integration** for live interest rate data
 4. **Real-time valuation** with NPV calculation
 5. **Cashflow visualization** with charts and tables
+
+## Deployment
+
+### Production Server
+
+- **API URL**: `https://api.no-1.top/ore/`
+- **Server**: 152.70.95.176 (Ubuntu 20.04)
+- **Backend Port**: 8100 (behind nginx reverse proxy)
+- **ORE Path**: `/home/ore/build/App/ore`
+
+### API Endpoints
+
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/api/input/files` | GET | List input files |
+| `/api/input/{filename}` | GET | Get file content |
+| `/api/input/{filename}` | POST | Update file |
+| `/api/input/reset` | POST | Reset to original |
+| `/api/run` | POST | Run ORE valuation |
+| `/api/results` | GET | Get last run results |
+| `/api/config` | GET | Get configuration |
+| `/api/example/switch` | POST | Switch example |
+| `/api/fred/rates` | GET | Get FRED rates (requires API key) |
+| `/api/fred/update` | POST | Update from FRED (requires API key) |
+
+### Deployment
+
+```bash
+# Deploy backend: create and push tag
+git tag be-v1.0.0
+git push origin be-v1.0.0
+
+# GitHub Actions will:
+# 1. Build static Go binary
+# 2. Upload to server via SSH
+# 3. Restart service with PID management
+```
+
+### Server Environment
+
+```bash
+# Service
+orefed.service (systemd)
+PID: /home/ubuntu/orefed/logs/orefed.pid
+Logs: /home/ubuntu/orefed/logs/orefed.log
+
+# Environment (.env)
+ORE_PATH=/home/ore/build/App/ore
+WORK_DIR=/home/ubuntu/orefed/working
+PORT=8100
+```
