@@ -12,7 +12,7 @@ frontend/.env
 frontend/build/
 
 # IDE
-.vscode/
+# .vscode/
 .idea/
 *.swp
 *.swo

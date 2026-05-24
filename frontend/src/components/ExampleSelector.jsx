@@ -2,7 +2,6 @@ import PropTypes from 'prop-types'
 
 const EXAMPLES = [
   { id: 'IRSwap', label: 'IRSwap' },
-  { id: 'FRED Rate', label: 'FRED Rate' },
   { id: 'OIS-consistency', label: 'OIS-consistency' },
 ]
 

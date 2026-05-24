@@ -3,7 +3,6 @@ import { Tabs, Tab } from '../Tabs'
 import FileSelector from '../InputEditor/FileSelector'
 import FileEditor from '../InputEditor/FileEditor'
 import FormEditor from '../InputEditor/forms/FormEditor'
-import FREDRates from '../InputEditor/FREDRates'
 import NPVDisplay from '../../components/Output/NPVDisplay'
 import CashflowsTable from '../../components/Output/CashflowsTable'
 import CurvesChart from '../../components/Output/CurvesChart'
@@ -171,10 +170,6 @@ function IRSwapApp() {
             </div>
           </div>
         </div>
-      </Tab>
-
-      <Tab label="FRED Rates">
-        <FREDRates />
       </Tab>
 
       <Tab label="Output Results">

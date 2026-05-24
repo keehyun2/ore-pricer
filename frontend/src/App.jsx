@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react'
 import { ThemeProvider } from './contexts/ThemeContext'
 import ExampleSelector from './components/ExampleSelector'
 import IRSwapApp from './components/Examples/IRSwapApp'
-import FREDRateApp from './components/Examples/FREDRateApp'
 import OISConsistencyApp from './components/Examples/OISConsistencyApp'
 import { api } from './services/api'
 
@@ -10,13 +9,11 @@ import { api } from './services/api'
 const pathToExample = {
   '/': 'IRSwap',
   '/IRSwap': 'IRSwap',
-  '/FRED': 'FRED Rate',
   '/OIS': 'OIS-consistency',
 }
 
 const exampleToPath = {
   IRSwap: '/IRSwap',
-  'FRED Rate': '/FRED',
   'OIS-consistency': '/OIS',
 }
 
@@ -104,7 +101,6 @@ function AppContent() {
       <ExampleSelector activeExample={activeExample} onSelect={handleExampleChange} />
 
       {activeExample === 'IRSwap' && <IRSwapApp />}
-      {activeExample === 'FRED Rate' && <FREDRateApp />}
       {activeExample === 'OIS-consistency' && <OISConsistencyApp />}
     </div>
   )

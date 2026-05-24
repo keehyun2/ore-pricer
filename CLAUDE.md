@@ -6,12 +6,18 @@ Open Source Risk Engine (ORE) 기반의 Interest Rate Swap 가격 계산 웹 애
 
 ## Tech Stack
 
-- **Frontend**: React 18 + Vite
+### Frontend
+- **Framework**: React 18 + Vite
 - **Styling**: Tailwind CSS
 - **HTTP Client**: Axios
 - **Charts**: Recharts
 - **Code Editor**: react-simple-code-editor + Prism.js (XML syntax highlighting)
 - **Linting**: ESLint + Prettier
+
+### Backend
+- **Language**: Go 1.22+
+- **HTTP Server**: net/http
+- **ORE**: Open Source Risk Engine (external binary)
 
 ## Development Commands
 
@@ -37,6 +43,19 @@ npm run format:check  # Check Prettier formatting
 npm run preview
 ```
 
+### Backend (`cd backend`)
+
+```bash
+# Build
+go build -o orefed
+
+# Run server
+./orefed
+
+# Run with custom port
+PORT=3000 ./orefed
+```
+
 ## Important Development Practices
 
 ### Before Testing/Demo
@@ -50,6 +69,8 @@ cd frontend && npm run test
 ```
 
 ## Project Structure
+
+### Frontend
 
 ```
 frontend/
@@ -71,6 +92,29 @@ frontend/
 │   ├── App.jsx                   # Main application
 │   └── main.jsx                  # React entry point
 └── index.css                     # Global styles + Tailwind
+```
+
+### Backend
+
+```
+backend/
+├── main.go                       # Entry point
+├── config/
+│   └── config.go                 # Environment & configuration
+├── models/
+│   └── types.go                  # Data structures (RunResult, NPVResult, etc.)
+├── handlers/
+│   ├── input.go                  # File input API handlers
+│   ├── run.go                    # ORE execution API handlers
+│   ├── fred.go                   # FRED API handlers
+│   └── config.go                 # Config/switch example handlers
+├── services/
+│   ├── ore.go                    # ORE execution logic
+│   ├── parser.go                 # CSV parsing (NPV, cashflows, curves)
+│   ├── file.go                   # File operations (copy, read, write)
+│   └── fred.go                   # FRED API client & market file generation
+└── middleware/
+    └── cors.go                   # CORS middleware
 ```
 
 ## Key Features
