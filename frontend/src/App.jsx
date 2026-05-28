@@ -8,7 +8,7 @@ import { api } from './services/api'
 
 // Map URL paths to example IDs
 const pathToExample = {
-  '/': 'IRSwap',
+  '/': 'FxForward_npv',
   '/IRSwap': 'IRSwap',
   '/OIS': 'OIS-consistency',
   '/FxForward': 'FxForward_npv',

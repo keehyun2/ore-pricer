@@ -1,8 +1,8 @@
 import PropTypes from 'prop-types'
 
 const EXAMPLES = [
-  { id: 'IRSwap', label: 'IRSwap' },
-  { id: 'OIS-consistency', label: 'OIS-consistency' },
+  // { id: 'IRSwap', label: 'IRSwap' },
+  // { id: 'OIS-consistency', label: 'OIS-consistency' },
   { id: 'FxForward_npv', label: 'FxForward' },
 ]
 

@@ -31,8 +31,20 @@ func RunORE(cfg *models.Config) *models.RunResult {
 	}
 
 	oreXmlPath := filepath.Join(workInputDir, "ore.xml")
-	cmd := exec.Command(cfg.OREPath, oreXmlPath)
-	cmd.Dir = exampleWorkDir
+
+	var cmd *exec.Cmd
+	if cfg.DockerImage != "" {
+		relOreXml := filepath.Join(cfg.InputDir, "ore.xml")
+		cmd = exec.Command("docker", "run", "--rm",
+			"-v", exampleWorkDir+":/work",
+			"-w", "/work",
+			cfg.DockerImage,
+			"/ore/App/ore", relOreXml,
+		)
+	} else {
+		cmd = exec.Command(cfg.OREPath, oreXmlPath)
+		cmd.Dir = exampleWorkDir
+	}
 
 	var stdout, stderr strings.Builder
 	cmd.Stdout = &stdout

@@ -28,6 +28,7 @@ func Load() (*models.Config, error) {
 
 	serverPort := getEnv("PORT", "8080")
 	fredApiKey := getEnv("FRED_API_KEY", "")
+	dockerImage := getEnv("DOCKER_IMAGE", "")
 	defaultExample := getEnv("DEFAULT_EXAMPLE", "IRSwap")
 
 	examples, err := loadExamples()
@@ -44,6 +45,7 @@ func Load() (*models.Config, error) {
 
 	return &models.Config{
 		OREPath:        orePath,
+		DockerImage:    dockerImage,
 		InputDir:       inputDir,
 		OutputDir:      outputDir,
 		WorkDir:        workDir,
@@ -132,6 +134,17 @@ func loadEnvFile() {
 		if len(parts) == 2 {
 			key := strings.TrimSpace(parts[0])
 			value := strings.TrimSpace(parts[1])
+
+			if strings.HasPrefix(value, "[") && !strings.HasSuffix(value, "]") {
+				for scanner.Scan() {
+					next := strings.TrimSpace(scanner.Text())
+					value += next
+					if strings.HasSuffix(next, "]") {
+						break
+					}
+				}
+			}
+
 			os.Setenv(key, value)
 		}
 	}

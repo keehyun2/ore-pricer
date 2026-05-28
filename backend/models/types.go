@@ -6,13 +6,14 @@ import (
 )
 
 type Config struct {
-	OREPath       string
-	InputDir      string
-	OutputDir     string
-	WorkDir       string
-	ServerPort    string
-	FREDAPIKey    string
-	Examples      map[string]ExampleConfig
+	OREPath        string
+	DockerImage    string
+	InputDir       string
+	OutputDir      string
+	WorkDir        string
+	ServerPort     string
+	FREDAPIKey     string
+	Examples       map[string]ExampleConfig
 	CurrentExample string
 }
 
