@@ -35,14 +35,18 @@ func (h *RunHandler) Run(w http.ResponseWriter, r *http.Request) {
 
 	exampleName := h.extractExampleFromPath(r.URL.Path)
 	if exampleName == "" {
+		log.Printf("Run: Example name required from path: %s", r.URL.Path)
 		http.Error(w, "Example name required", http.StatusBadRequest)
 		return
 	}
 
 	if _, ok := h.state.Config.GetExampleConfig(exampleName); !ok {
+		log.Printf("Run: Unknown example: %s", exampleName)
 		http.Error(w, "Unknown example: "+exampleName, http.StatusBadRequest)
 		return
 	}
+
+	log.Printf("Run: Starting ORE execution for example: %s", exampleName)
 
 	prevExample := h.state.Config.CurrentExample
 	h.state.Config.CurrentExample = exampleName
@@ -52,6 +56,12 @@ func (h *RunHandler) Run(w http.ResponseWriter, r *http.Request) {
 	h.state.Config.CurrentExample = prevExample
 
 	h.state.RunResults[exampleName] = result
+
+	if result.Success {
+		log.Printf("Run: ORE execution successful for example: %s", exampleName)
+	} else {
+		log.Printf("Run: ORE execution failed for example: %s, error: %s", exampleName, result.Error)
+	}
 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(result)
