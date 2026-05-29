@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"encoding/json"
+	"log"
 	"net/http"
 	"strings"
 
@@ -93,12 +94,14 @@ func (h *RunHandler) GetOutputFile(w http.ResponseWriter, r *http.Request) {
 
 	exampleName := h.extractExampleFromPath(r.URL.Path)
 	if exampleName == "" {
+		log.Printf("GetOutputFile: Example name required from path: %s", r.URL.Path)
 		http.Error(w, "Example name required", http.StatusBadRequest)
 		return
 	}
 
 	filename := h.extractFilenameFromPath(r.URL.Path)
 	if filename == "" {
+		log.Printf("GetOutputFile: Filename required from path: %s", r.URL.Path)
 		http.Error(w, "Filename required", http.StatusBadRequest)
 		return
 	}
@@ -106,12 +109,16 @@ func (h *RunHandler) GetOutputFile(w http.ResponseWriter, r *http.Request) {
 	workDir := h.state.Config.GetWorkDir()
 	outputFilePath := services.GetOutputFilePath(workDir, exampleName, filename)
 
+	log.Printf("GetOutputFile: workDir=%s, exampleName=%s, filename=%s, outputFilePath=%s", workDir, exampleName, filename, outputFilePath)
+
 	content, err := services.ReadFile(outputFilePath)
 	if err != nil {
+		log.Printf("GetOutputFile: File not found: %s, error: %v", outputFilePath, err)
 		http.Error(w, "File not found: "+filename, http.StatusNotFound)
 		return
 	}
 
+	log.Printf("GetOutputFile: Successfully serving file: %s", outputFilePath)
 	w.Header().Set("Content-Type", "text/plain")
 	w.Write([]byte(content))
 }
