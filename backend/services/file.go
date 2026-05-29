@@ -134,12 +134,17 @@ func InitWorkingDirForExample(exampleName, exampleDir, oreFileName string, cfg i
 	exampleWorkDir := filepath.Join(cfg.GetWorkDir(), exampleName)
 	workInputDir := filepath.Join(exampleWorkDir, cfg.GetInputDir())
 
-	if err := os.RemoveAll(exampleWorkDir); err != nil {
-		return fmt.Errorf("failed to remove existing working directory: %w", err)
+	// Only remove Input directory, preserve Output directory
+	if err := os.RemoveAll(workInputDir); err != nil {
+		return fmt.Errorf("failed to remove existing input directory: %w", err)
+	}
+
+	if err := os.MkdirAll(exampleWorkDir, 0755); err != nil {
+		return fmt.Errorf("failed to create working directory: %w", err)
 	}
 
 	if err := os.MkdirAll(workInputDir, 0755); err != nil {
-		return fmt.Errorf("failed to create working directory: %w", err)
+		return fmt.Errorf("failed to create input directory: %w", err)
 	}
 
 	refs, err := GetRequiredFilesFromXML(exampleDir, exampleName, oreFileName)
