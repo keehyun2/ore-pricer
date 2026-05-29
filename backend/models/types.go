@@ -76,6 +76,8 @@ type NPVResult struct {
 	Maturity     string  `json:"maturity"`
 	NPV          float64 `json:"npv"`
 	Currency     string  `json:"currency"`
+	NPVBase      float64 `json:"npvBase,omitempty"`
+	BaseCurrency string  `json:"baseCurrency,omitempty"`
 	Notional     float64 `json:"notional"`
 	NettingSet   string  `json:"nettingSet"`
 	CounterParty string  `json:"counterParty"`

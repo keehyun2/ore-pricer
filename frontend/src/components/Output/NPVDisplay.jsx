@@ -4,6 +4,8 @@ import { formatNumber } from '../../utils/format'
 function NPVDisplay({ data }) {
   if (!data) return null
 
+  const hasBaseValues = data.baseCurrency && data.baseCurrency !== data.currency
+
   return (
     <div className="mb-8">
       <h2 className="m-0 mb-4 text-2xl text-text-primary">Net Present Value</h2>
@@ -15,6 +17,16 @@ function NPVDisplay({ data }) {
           >
             {data.currency} {formatNumber(data.npv)}
           </span>
+          {hasBaseValues && (
+            <>
+              <span className="mx-3 text-text-secondary">/</span>
+              <span
+                className={`text-4xl font-bold ${data.npvBase >= 0 ? 'text-success-color' : 'text-error-color'}`}
+              >
+                {data.baseCurrency} {formatNumber(data.npvBase)}
+              </span>
+            </>
+          )}
         </div>
         <div className="px-8 py-6">
           <div className="flex justify-between border-b border-border-color py-3 last:border-0">
@@ -35,6 +47,16 @@ function NPVDisplay({ data }) {
               {data.currency} {formatNumber(data.notional)}
             </span>
           </div>
+          {hasBaseValues && (
+            <div className="flex justify-between border-b border-border-color py-3 last:border-0">
+              <span className="font-medium text-text-secondary">NPV (Base):</span>
+              <span
+                className={`font-semibold ${data.npvBase >= 0 ? 'text-success-color' : 'text-error-color'}`}
+              >
+                {data.baseCurrency} {formatNumber(data.npvBase)}
+              </span>
+            </div>
+          )}
           <div className="flex justify-between border-b-0 py-3">
             <span className="font-medium text-text-secondary">Counterparty:</span>
             <span className="font-semibold text-text-primary">{data.counterParty}</span>
@@ -49,6 +71,8 @@ NPVDisplay.propTypes = {
   data: PropTypes.shape({
     npv: PropTypes.number.isRequired,
     currency: PropTypes.string.isRequired,
+    npvBase: PropTypes.number,
+    baseCurrency: PropTypes.string,
     tradeId: PropTypes.string.isRequired,
     tradeType: PropTypes.string.isRequired,
     maturity: PropTypes.string.isRequired,

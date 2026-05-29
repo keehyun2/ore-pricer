@@ -125,6 +125,18 @@ backend/
 4. **Real-time valuation** with NPV calculation
 5. **Cashflow visualization** with charts and tables
 
+## Examples
+
+### Available Examples
+- **FxForward_npv**: FX Forward NPV calculation example
+
+### Hidden Examples
+The following examples exist in the backend but are hidden from the UI:
+- **OIS-consistency**: OIS curve consistency example
+- **IRSwap**: Interest Rate Swap example
+
+These examples can still be accessed via API but are not shown in the frontend example selector.
+
 ## Deployment
 
 ### Production Server
@@ -175,3 +187,36 @@ ORE_PATH=/home/ore/build/App/ore
 WORK_DIR=/home/ubuntu/orefed/working
 PORT=8100
 ```
+
+## Build & Packaging (폐쇄망 배포)
+
+### Quick Build
+
+```bash
+# Windows
+cd scripts && build-package.bat
+
+# Linux/macOS
+cd scripts && chmod +x build-package.sh && ./build-package.sh
+```
+
+### Package Structure
+
+```
+dist/
+├── nginx.exe                    # Web server
+├── ore-web/
+│   ├── conf/nginx.conf          # Nginx config
+│   ├── html/                    # Frontend build
+│   ├── examples/                # Example XML files
+│   ├── orefed.exe               # Backend (Windows)
+│   ├── orefed                   # Backend (Linux)
+│   ├── .env                     # Environment config
+│   ├── start.bat                # Windows launcher
+│   ├── start.sh                 # Linux launcher
+│   └── DEPLOY.md                # Deployment guide
+```
+
+### For Detailed Instructions
+
+See [scripts/PACKAGING.md](scripts/PACKAGING.md) for complete build and deployment documentation.

@@ -180,3 +180,7 @@ type ExampleInfo struct {
 	Dir     string
 	OREFile string
 }
+
+func GetOutputFilePath(workDir, exampleName, filename string) string {
+	return filepath.Join(workDir, exampleName, "output", filename)
+}

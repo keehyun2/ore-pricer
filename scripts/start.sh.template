@@ -1,0 +1,45 @@
+#!/bin/bash
+# ORE Web Application Launcher (Linux)
+#
+# Folder structure:
+#   Current folder: nginx-1.31.1/  - Base folder (nginx, ore-web/)
+#   ore-web/                        - Web application
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+echo "===================================="
+echo "  ORE Web Application Launcher"
+echo "===================================="
+echo ""
+
+# Create working directories
+mkdir -p ore-web/working ore-web/examples
+
+# Start Backend
+echo "[1/2] Starting Backend (ore-web/orefed)..."
+cd ore-web
+chmod +x orefed
+./orefed &
+BACKEND_PID=$!
+cd ..
+sleep 2
+
+# Start Nginx
+echo "[2/2] Starting Nginx..."
+chmod +x nginx
+./nginx -p "$SCRIPT_DIR" -c "$SCRIPT_DIR/ore-web/conf/nginx.conf"
+
+echo ""
+echo "===================================="
+echo "  Server Started!"
+echo "===================================="
+echo ""
+echo "Frontend: http://localhost:8080"
+echo "Backend API: http://localhost:8100"
+echo ""
+echo "Press Ctrl+C to stop servers..."
+
+# Shutdown handler
+trap "echo ''; echo 'Stopping servers...'; ./nginx -s quit; kill $BACKEND_PID 2>/dev/null; exit" INT TERM
+
+wait

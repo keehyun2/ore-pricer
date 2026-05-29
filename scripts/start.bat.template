@@ -1,0 +1,46 @@
+@echo off
+REM ORE Web Application Launcher (Windows)
+REM
+REM Folder structure:
+REM   Current folder: nginx-1.31.1/  - Base folder (nginx.exe, ore-web/)
+REM   ore-web/                        - Web application
+
+set NGINX_PATH=%~dp0
+
+echo ====================================
+echo   ORE Web Application Launcher
+echo ====================================
+echo.
+
+REM Create working directories
+if not exist ore-web\working mkdir ore-web\working
+if not exist ore-web\examples mkdir ore-web\examples
+
+REM Start Backend
+echo [1/2] Starting Backend (ore-web\orefed.exe)...
+cd ore-web
+start /B orefed.exe
+cd ..
+timeout /t 2 /nobreak >nul
+
+REM Start Nginx
+echo [2/2] Starting Nginx...
+start "" nginx.exe -p "%NGINX_PATH%" -c "%NGINX_PATH%ore-web\conf\nginx.conf"
+
+echo.
+echo ====================================
+echo   Server Started!
+echo ====================================
+echo.
+echo Frontend: http://localhost:8080
+echo Backend API: http://localhost:8100
+echo.
+echo Press any key to stop servers...
+pause >nul
+
+REM Shutdown
+echo.
+echo Stopping servers...
+nginx.exe -s quit
+taskkill /F /IM orefed.exe >nul 2>&1
+echo Servers stopped.

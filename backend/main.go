@@ -91,6 +91,11 @@ func main() {
 			return
 		}
 
+		if strings.Contains(path, "/output/") {
+			runHandler.GetOutputFile(w, r)
+			return
+		}
+
 		if strings.Contains(path, "/fred/update") {
 			fredHandler.UpdateMarket(w, r)
 			return

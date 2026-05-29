@@ -50,7 +50,7 @@ func ParseNPV(path string) (models.NPVResult, error) {
 	}
 
 	row := records[1]
-	return models.NPVResult{
+	npvResult := models.NPVResult{
 		TradeId:      row[0],
 		TradeType:    row[1],
 		Maturity:     row[2],
@@ -59,7 +59,15 @@ func ParseNPV(path string) (models.NPVResult, error) {
 		Notional:     parseFloat(row[8]),
 		NettingSet:   row[11],
 		CounterParty: row[12],
-	}, nil
+	}
+	// Parse NPV(Base) and BaseCurrency if they exist
+	if len(row) > 6 {
+		npvResult.NPVBase = parseFloat(row[6])
+	}
+	if len(row) > 7 {
+		npvResult.BaseCurrency = row[7]
+	}
+	return npvResult, nil
 }
 
 func ParseCashflows(path string) ([]models.Cashflow, error) {

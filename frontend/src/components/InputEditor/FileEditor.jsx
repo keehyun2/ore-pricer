@@ -24,7 +24,7 @@ function FileEditor({
 
   useEffect(() => {
     loadFile()
-  }, [filename, editorKey])
+  }, [example, filename, editorKey])
 
   const loadFile = async () => {
     setLoading(true)

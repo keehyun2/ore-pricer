@@ -8,6 +8,8 @@ import NPVDisplay from '../../components/Output/NPVDisplay'
 import CashflowsTable from '../../components/Output/CashflowsTable'
 import CurvesChart from '../../components/Output/CurvesChart'
 import LogViewer from '../../components/Output/LogViewer'
+import OutputFileSelector from '../Output/OutputFileSelector'
+import OutputFileViewer from '../Output/OutputFileViewer'
 import Button from '../ui/Button'
 import EditorActions from '../InputEditor/EditorActions'
 import { api } from '../../services/api'
@@ -53,10 +55,42 @@ function OISConsistencyApp({ example }) {
   const [fileSaving, setFileSaving] = useState(false)
   const [saveTrigger, setSaveTrigger] = useState(0)
   const [resetTrigger, setResetTrigger] = useState(0)
+  const [selectedOutputFile, setSelectedOutputFile] = useState('parsed')
+  const [outputFileContent, setOutputFileContent] = useState(null)
+  const [loadingOutputFile, setLoadingOutputFile] = useState(false)
 
   useEffect(() => {
     loadFiles()
-  }, [])
+  }, [example])
+
+  useEffect(() => {
+    setResults(null)
+    setShowLog(false)
+    setSelectedOutputFile('parsed')
+    setOutputFileContent(null)
+  }, [example])
+
+  useEffect(() => {
+    const loadOutputFile = async () => {
+      if (selectedOutputFile === 'parsed' || !results?.success) {
+        setOutputFileContent(null)
+        return
+      }
+
+      setLoadingOutputFile(true)
+      try {
+        const content = await api.getOutputFile(example, selectedOutputFile)
+        setOutputFileContent(content)
+      } catch (error) {
+        console.error('Failed to load output file:', error)
+        setOutputFileContent('Failed to load file content')
+      } finally {
+        setLoadingOutputFile(false)
+      }
+    }
+
+    loadOutputFile()
+  }, [selectedOutputFile, results, example])
 
   const loadFiles = async () => {
     try {
@@ -215,61 +249,83 @@ function OISConsistencyApp({ example }) {
       </Tab>
 
       <Tab label="Output Results">
-        <div className="mx-auto max-w-[1200px]">
-          {running && (
-            <div className="py-12 text-center">
-              <div className="border-3 mx-auto mb-4 size-10 animate-spin rounded-full border-gray-300 border-t-blue-600"></div>
-              <p>Running ORE valuation...</p>
-            </div>
-          )}
-
-          {!running && !results && (
-            <div className="py-12 text-center text-gray-600">
-              <p>No results available.</p>
-              <p>Run the valuation from the Input Files tab first.</p>
-            </div>
-          )}
-
-          {!running && results && (
-            <>
-              {!results.success && (
-                <div className="mb-8 rounded-xl border border-red-200 bg-red-100 p-6">
-                  <h3 className="m-0 mb-4 text-red-800">Execution Failed</h3>
-                  <LogViewer logs={results.logs} error={results.error} />
+        <div className="mx-auto flex h-[calc(100vh-104px-120px)] w-full max-w-full">
+          <OutputFileSelector selected={selectedOutputFile} onSelect={setSelectedOutputFile} />
+          <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+            {running && (
+              <div className="flex h-full items-center justify-center">
+                <div className="text-center">
+                  <div className="border-3 mx-auto mb-4 size-10 animate-spin rounded-full border-gray-300 border-t-blue-600"></div>
+                  <p>Running ORE valuation...</p>
                 </div>
-              )}
+              </div>
+            )}
 
-              {results.success && !results.results && (
-                <div className="rounded-xl border border-green-200 bg-green-50 p-6">
-                  <h3 className="m-0 mb-4 text-green-800">Execution Completed Successfully</h3>
-                  <p className="text-green-700">
-                    This example does not produce NPV output. Check the log below for details.
-                  </p>
-                  <div className="mt-4">
-                    <Button variant="secondary" onClick={() => setShowLog(!showLog)}>
-                      {showLog ? 'Hide Log' : 'Show Log'}
-                    </Button>
+            {!running && !results && (
+              <div className="flex h-full items-center justify-center text-gray-600">
+                <div className="text-center">
+                  <p>No results available.</p>
+                  <p>Run the valuation from the Input Files tab first.</p>
+                </div>
+              </div>
+            )}
+
+            {!running && results && (
+              <>
+                {!results.success && (
+                  <div className="m-4 rounded-xl border border-red-200 bg-red-100 p-6">
+                    <h3 className="m-0 mb-4 text-red-800">Execution Failed</h3>
+                    <LogViewer logs={results.logs} error={results.error} />
                   </div>
-                  {showLog && <LogViewer logs={results.logs} />}
-                </div>
-              )}
+                )}
 
-              {results.success && results.results && (
-                <div>
-                  <div className="mb-4 flex items-center justify-between">
-                    <h2 className="m-0 text-xl font-semibold">Valuation Results</h2>
-                    <Button variant="secondary" onClick={() => setShowLog(!showLog)}>
-                      {showLog ? 'Hide Log' : 'Show Log'}
-                    </Button>
+                {results.success && !results.results && (
+                  <div className="m-4 rounded-xl border border-green-200 bg-green-50 p-6">
+                    <h3 className="m-0 mb-4 text-green-800">Execution Completed Successfully</h3>
+                    <p className="text-green-700">
+                      This example does not produce NPV output. Check the log below for details.
+                    </p>
+                    <div className="mt-4">
+                      <Button variant="secondary" onClick={() => setShowLog(!showLog)}>
+                        {showLog ? 'Hide Log' : 'Show Log'}
+                      </Button>
+                    </div>
+                    {showLog && <LogViewer logs={results.logs} />}
                   </div>
-                  <NPVDisplay data={results.results.npv} />
-                  <CashflowsTable flows={results.results.flows} />
-                  <CurvesChart curves={results.results.curves} />
-                  {showLog && <LogViewer logs={results.logs} />}
-                </div>
-              )}
-            </>
-          )}
+                )}
+
+                {results.success && results.results && selectedOutputFile === 'parsed' && (
+                  <div className="flex-1 overflow-y-auto p-4">
+                    <div className="mb-4 flex items-center justify-between">
+                      <h2 className="m-0 text-xl font-semibold">Valuation Results</h2>
+                      <Button variant="secondary" onClick={() => setShowLog(!showLog)}>
+                        {showLog ? 'Hide Log' : 'Show Log'}
+                      </Button>
+                    </div>
+                    <NPVDisplay data={results.results.npv} />
+                    <CashflowsTable flows={results.results.flows} />
+                    <CurvesChart curves={results.results.curves} />
+                    {showLog && <LogViewer logs={results.logs} />}
+                  </div>
+                )}
+
+                {results.success && selectedOutputFile !== 'parsed' && (
+                  <>
+                    {loadingOutputFile ? (
+                      <div className="flex h-full items-center justify-center">
+                        <div className="text-center">
+                          <div className="border-3 mx-auto mb-4 size-10 animate-spin rounded-full border-gray-300 border-t-blue-600"></div>
+                          <p>Loading file...</p>
+                        </div>
+                      </div>
+                    ) : (
+                      <OutputFileViewer filename={selectedOutputFile} content={outputFileContent} />
+                    )}
+                  </>
+                )}
+              </>
+            )}
+          </div>
         </div>
       </Tab>
     </Tabs>

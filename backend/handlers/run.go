@@ -76,3 +76,42 @@ func (h *RunHandler) GetResults(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(result)
 }
+
+func (h *RunHandler) extractFilenameFromPath(path string) string {
+	parts := strings.Split(path, "/")
+	if len(parts) > 0 {
+		return parts[len(parts)-1]
+	}
+	return ""
+}
+
+func (h *RunHandler) GetOutputFile(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	exampleName := h.extractExampleFromPath(r.URL.Path)
+	if exampleName == "" {
+		http.Error(w, "Example name required", http.StatusBadRequest)
+		return
+	}
+
+	filename := h.extractFilenameFromPath(r.URL.Path)
+	if filename == "" {
+		http.Error(w, "Filename required", http.StatusBadRequest)
+		return
+	}
+
+	workDir := h.state.Config.GetWorkDir()
+	outputFilePath := services.GetOutputFilePath(workDir, exampleName, filename)
+
+	content, err := services.ReadFile(outputFilePath)
+	if err != nil {
+		http.Error(w, "File not found: "+filename, http.StatusNotFound)
+		return
+	}
+
+	w.Header().Set("Content-Type", "text/plain")
+	w.Write([]byte(content))
+}

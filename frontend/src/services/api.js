@@ -48,6 +48,11 @@ export const api = {
     return response.data
   },
 
+  getOutputFile: async (example, filename) => {
+    const response = await apiClient.get(`/examples/${example}/output/${filename}`)
+    return response.data
+  },
+
   resetInputFiles: async (example) => {
     const response = await apiClient.post(`/examples/${example}/reset`)
     return response.data
