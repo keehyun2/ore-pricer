@@ -79,6 +79,14 @@ jobs:
               fi
             fi
 
+            echo "#### KILLING ANY PROCESS ON PORT 8100 ####"
+            PIDS=$(lsof -ti :8100 2>/dev/null || true)
+            if [ -n "$PIDS" ]; then
+              echo "Killing processes on port 8100: $PIDS"
+              kill -9 $PIDS 2>/dev/null || true
+              sleep 2
+            fi
+
             echo "#### REPLACING BINARY ####"
             if [ -f "$APP_DIR/orefed.new" ]; then
               chmod +x $APP_DIR/orefed.new
