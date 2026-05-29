@@ -16,13 +16,6 @@ func RunORE(cfg *models.Config) *models.RunResult {
 	workInputDir := filepath.Join(exampleWorkDir, cfg.InputDir)
 	workOutputDir := filepath.Join(exampleWorkDir, cfg.OutputDir)
 
-	if err := os.RemoveAll(workOutputDir); err != nil {
-		return &models.RunResult{
-			Success: false,
-			Error:   fmt.Sprintf("Failed to clean output dir: %v", err),
-		}
-	}
-
 	if err := os.MkdirAll(workOutputDir, 0755); err != nil {
 		return &models.RunResult{
 			Success: false,
