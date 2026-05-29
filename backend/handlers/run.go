@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
+	"path/filepath"
 	"strings"
 
 	"ore-web-app/models"
@@ -107,7 +108,7 @@ func (h *RunHandler) GetOutputFile(w http.ResponseWriter, r *http.Request) {
 	}
 
 	workDir := h.state.Config.GetWorkDir()
-	outputFilePath := services.GetOutputFilePath(workDir, exampleName, filename)
+	outputFilePath := filepath.Join(workDir, exampleName, h.state.Config.OutputDir, filename)
 
 	log.Printf("GetOutputFile: workDir=%s, exampleName=%s, filename=%s, outputFilePath=%s", workDir, exampleName, filename, outputFilePath)
 
