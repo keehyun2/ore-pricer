@@ -205,7 +205,7 @@ function FxForwardApp({ example }) {
               <div className="flex-1 overflow-y-auto p-3">
                 {selectedFile && (
                   <FileEditor
-                    key={`${selectedFile}-${editorKey}`}
+                    key={editorKey}
                     example={example}
                     filename={selectedFile}
                     editorKey={editorKey}
