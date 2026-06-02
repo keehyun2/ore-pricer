@@ -99,7 +99,9 @@ func CopyReferencedFiles(exampleDir, workInputDir string, refs []models.FileRefe
 			dstName = ref.FilePath
 		}
 
-		dstPath := filepath.Join(workInputDir, dstName)
+		// Normalize portfolio filename (portfolio_fxforward.xml -> portfolio.xml)
+		normalizedDstName := NormalizeFilename(dstName)
+		dstPath := filepath.Join(workInputDir, normalizedDstName)
 
 		if _, err := os.Stat(srcPath); err != nil {
 			fmt.Printf("Warning: Source file not found, skipping: %s (error: %v)\n", srcPath, err)
@@ -111,10 +113,18 @@ func CopyReferencedFiles(exampleDir, workInputDir string, refs []models.FileRefe
 			return fmt.Errorf("failed to copy %s: %w", ref.FilePath, err)
 		}
 
-		fmt.Printf("Copied: %s -> %s\n", ref.FilePath, dstName)
+		fmt.Printf("Copied: %s -> %s\n", ref.FilePath, normalizedDstName)
 	}
 
 	return nil
+}
+
+// Normalize filename converts portfolio_* to portfolio.xml for consistency
+func NormalizeFilename(filename string) string {
+	if strings.HasPrefix(filename, "portfolio_") && strings.HasSuffix(filename, ".xml") {
+		return "portfolio.xml"
+	}
+	return filename
 }
 
 func CopyAndCleanOreXml(src, dst string) error {
@@ -124,6 +134,8 @@ func CopyAndCleanOreXml(src, dst string) error {
 	}
 
 	cleaned := strings.ReplaceAll(string(content), "../../Input/", "")
+	// Normalize portfolio file references
+	cleaned = regexp.MustCompile(`portfolio_[^.]+\.xml`).ReplaceAllString(cleaned, "portfolio.xml")
 	return os.WriteFile(dst, []byte(cleaned), 0644)
 }
 

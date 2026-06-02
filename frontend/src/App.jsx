@@ -13,6 +13,7 @@ const pathToExample = {
   '/OIS': 'OIS-consistency',
   '/FxForward': 'FxForward_npv',
   '/FxForward-VND': 'FxForward-USD-VND',
+  '/Bond-VND': 'Bond-VND',
 }
 
 const exampleToPath = {
@@ -20,6 +21,7 @@ const exampleToPath = {
   'OIS-consistency': '/OIS',
   FxForward_npv: '/FxForward',
   'FxForward-USD-VND': '/FxForward-VND',
+  'Bond-VND': '/Bond-VND',
 }
 
 function getExampleFromPath() {
@@ -107,9 +109,9 @@ function AppContent() {
 
       {activeExample === 'IRSwap' && <IRSwapApp example={activeExample} />}
       {activeExample === 'OIS-consistency' && <OISConsistencyApp example={activeExample} />}
-      {(activeExample === 'FxForward_npv' || activeExample === 'FxForward-USD-VND') && (
-        <FxForwardApp example={activeExample} />
-      )}
+      {(activeExample === 'FxForward_npv' ||
+        activeExample === 'FxForward-USD-VND' ||
+        activeExample === 'Bond-VND') && <FxForwardApp example={activeExample} />}
     </div>
   )
 }

@@ -16,7 +16,7 @@ import { BUTTON_LABELS } from '../../constants/ui'
 import { useTheme } from '../../contexts/ThemeContext'
 
 // FxForward example files (key files to show first in the list)
-const FX_FORWARD_FILES = ['ore.xml', 'portfolio_fxforward.xml']
+const FX_FORWARD_FILES = ['ore.xml', 'portfolio.xml']
 
 // FxForward example description
 const FX_FORWARD_DESCRIPTION = (
@@ -35,7 +35,7 @@ const FX_FORWARD_DESCRIPTION = (
 function FxForwardApp({ example }) {
   const { prismTheme, setPrismTheme } = useTheme()
   const [filteredFiles, setFilteredFiles] = useState([])
-  const [selectedFile, setSelectedFile] = useState('portfolio_fxforward.xml')
+  const [selectedFile, setSelectedFile] = useState('')
   const [activeTab, setActiveTab] = useState('Input Files')
   const [results, setResults] = useState(null)
   const [running, setRunning] = useState(false)
@@ -59,6 +59,7 @@ function FxForwardApp({ example }) {
     setShowLog(false)
     setSelectedOutputFile('parsed')
     setOutputFileContent(null)
+    setSelectedFile('')
   }, [example])
 
   useEffect(() => {
@@ -94,6 +95,13 @@ function FxForwardApp({ example }) {
         (f) => !FX_FORWARD_FILES.some((fxFile) => f.includes(fxFile))
       )
       setFilteredFiles([...fxFwdFiles, ...otherFiles])
+
+      // Set default selected file: prefer portfolio files, then ore.xml
+      if (!selectedFile) {
+        const portfolioFile = fileList.find((f) => f.includes('portfolio'))
+        const defaultFile = portfolioFile || fileList[0]
+        setSelectedFile(defaultFile || '')
+      }
     } catch (error) {
       console.error('Failed to load files:', error)
     }
@@ -195,19 +203,21 @@ function FxForwardApp({ example }) {
               </div>
 
               <div className="flex-1 overflow-y-auto p-3">
-                <FileEditor
-                  key={`${selectedFile}-${editorKey}`}
-                  example={example}
-                  filename={selectedFile}
-                  editorKey={editorKey}
-                  onSave={handleSave}
-                  showHeader={false}
-                  prismTheme={prismTheme}
-                  onHasChangesChange={setHasFileChanges}
-                  saveTrigger={saveTrigger}
-                  resetTrigger={resetTrigger}
-                  onSaveComplete={() => setFileSaving(false)}
-                />
+                {selectedFile && (
+                  <FileEditor
+                    key={`${selectedFile}-${editorKey}`}
+                    example={example}
+                    filename={selectedFile}
+                    editorKey={editorKey}
+                    onSave={handleSave}
+                    showHeader={false}
+                    prismTheme={prismTheme}
+                    onHasChangesChange={setHasFileChanges}
+                    saveTrigger={saveTrigger}
+                    resetTrigger={resetTrigger}
+                    onSaveComplete={() => setFileSaving(false)}
+                  />
+                )}
               </div>
             </div>
           </div>

@@ -5,6 +5,7 @@ const EXAMPLES = [
   // { id: 'OIS-consistency', label: 'OIS-consistency' },
   { id: 'FxForward_npv', label: 'FxForward (EUR/USD)' },
   { id: 'FxForward-USD-VND', label: 'FxForward (USD/VND)' },
+  { id: 'Bond-VND', label: 'Bond (VND)' },
 ]
 
 function ExampleSelector({ activeExample, onSelect }) {
