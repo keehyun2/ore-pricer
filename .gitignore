@@ -52,3 +52,5 @@ __debug*
 
 # Local Netlify folder
 .netlify
+
+/dist/
