@@ -26,12 +26,19 @@ npm run test
 npm run build
 ```
 
-## 백엔드 서버 연동 요구사항
+## 배포 태그 규칙
 
-`ore-sample/backend`에 추가된 Stateless v2 엔드포인트(`GET /api/v2/health`, `POST /api/v2/valuate`)가 필요합니다.
-`ore-sample` 저장소에서 변경 사항을 커밋 후 백엔드 배포 태그를 푸시하면 서버에 자동 반영됩니다:
+`master` 푸시만으로는 자동 배포되지 않으며, 아래 태그를 푸시하면 GitHub Actions 워크플로가 실행됩니다.
 
-```bash
-git tag be-v1.1.0
-git push origin be-v1.1.0
-```
+- **프론트엔드 (Netlify → `https://ore.no-1.top/`)**: `fe-v*` 태그 푸시 (`.github/workflows/frontend-netlify.yml`)
+  ```bash
+  git tag fe-v1.0.5
+  git push origin fe-v1.0.5
+  ```
+- **백엔드 (운영 서버 → `https://api.no-1.top/ore/api`)**: `be-v*` 태그 푸시 (`.github/workflows/deploy-backend.yml`)
+  ```bash
+  git tag be-v1.1.0
+  git push origin be-v1.1.0
+  ```
+
+> 백엔드에는 Stateless v2 엔드포인트(`GET /api/v2/health`, `POST /api/v2/valuate`)가 필요합니다.
