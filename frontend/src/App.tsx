@@ -20,6 +20,7 @@ import {
   DEFAULT_VALUATION_SETTINGS,
 } from './data/defaults'
 import { generateOreFiles } from './lib/oreGenerator'
+import { useDisplayPreferences } from './lib/useDisplayPreferences'
 import { checkOreHealth, valuateWithOre } from './services/oreApi'
 import type {
   MarketDataState,
@@ -95,6 +96,9 @@ export function App() {
   const [response, setResponse] = useState<V2ValuateResponse | null>(null)
   const [previousResponse, setPreviousResponse] =
     useState<V2ValuateResponse | null>(null)
+
+  const display = useDisplayPreferences()
+  const isDark = display.resolvedTheme === 'dark'
 
   useEffect(() => {
     const payload: PersistedWorkspace = {
@@ -248,7 +252,7 @@ export function App() {
   const activeTradeCount = trades.filter((t) => t.enabled).length
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       <HeaderBar
         settings={settings}
         onChangeSettings={setSettings}
@@ -259,9 +263,15 @@ export function App() {
         onRunValuation={handleRunValuation}
         running={running}
         activeTradeCount={activeTradeCount}
+        resolvedTheme={display.resolvedTheme}
+        onToggleTheme={display.toggleTheme}
+        fontScale={display.fontScale}
+        onStepFontScale={display.stepFontScale}
+        canDecreaseFont={display.canDecreaseFont}
+        canIncreaseFont={display.canIncreaseFont}
       />
 
-      <nav className="border-b border-slate-200 bg-white">
+      <nav className="border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
         <div className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 sm:px-6">
           {(
             [
@@ -296,8 +306,8 @@ export function App() {
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-2 border-b-2 px-4 py-3 text-xs font-semibold whitespace-nowrap transition sm:text-sm ${
                   isActive
-                    ? 'border-indigo-600 text-indigo-700'
-                    : 'border-transparent text-slate-600 hover:border-slate-300 hover:text-slate-900'
+                    ? 'border-indigo-600 text-indigo-700 dark:border-indigo-400 dark:text-indigo-400'
+                    : 'border-transparent text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:text-slate-400 dark:hover:border-slate-700 dark:hover:text-slate-100'
                 }`}
               >
                 <Icon className="h-4 w-4" />
@@ -310,9 +320,9 @@ export function App() {
 
       <main className="mx-auto max-w-7xl px-4 py-5 sm:px-6">
         {runError && (
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-900">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-900 dark:border-rose-800/70 dark:bg-rose-950/60 dark:text-rose-200">
             <div className="flex items-center gap-2">
-              <AlertTriangle className="h-4 w-4 shrink-0 text-rose-600" />
+              <AlertTriangle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
               <span>{runError}</span>
             </div>
             <div className="flex items-center gap-2">
@@ -320,7 +330,7 @@ export function App() {
                 <button
                   type="button"
                   onClick={() => setActiveTab('debug')}
-                  className="rounded-md bg-rose-700 px-3 py-1 text-xs font-semibold text-white hover:bg-rose-800"
+                  className="rounded-md bg-rose-700 px-3 py-1 text-xs font-semibold text-white hover:bg-rose-800 dark:bg-rose-600 dark:hover:bg-rose-500"
                 >
                   로그 보기
                 </button>
@@ -328,7 +338,7 @@ export function App() {
               <button
                 type="button"
                 onClick={() => setRunError(null)}
-                className="rounded-md border border-rose-300 bg-white px-2.5 py-1 text-xs font-semibold text-rose-700"
+                className="rounded-md border border-rose-300 bg-white px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-50 dark:border-rose-700 dark:bg-slate-900 dark:text-rose-300 dark:hover:bg-rose-950"
               >
                 닫기
               </button>
@@ -352,6 +362,7 @@ export function App() {
             market={market}
             shocks={shocks}
             asofDate={settings.asofDate}
+            isDark={isDark}
             onChangeMarket={setMarket}
             onChangeShocks={setShocks}
           />
@@ -366,6 +377,7 @@ export function App() {
             baseCurrency={settings.baseCurrency}
             spotUsdVnd={market.fxSpotUsdVnd}
             shocks={shocks}
+            isDark={isDark}
             onRunValuation={handleRunValuation}
             onOpenLogs={() => setActiveTab('debug')}
           />
@@ -389,6 +401,11 @@ export function App() {
         onExportWorkspace={handleExportWorkspace}
         onImportWorkspace={handleImportWorkspace}
         onResetDefaults={handleResetDefaults}
+        themeMode={display.themeMode}
+        systemTheme={display.systemTheme}
+        onChangeThemeMode={display.setThemeMode}
+        fontScale={display.fontScale}
+        onChangeFontScale={display.setFontScale}
       />
     </div>
   )

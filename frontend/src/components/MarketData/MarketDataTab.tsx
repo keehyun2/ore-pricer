@@ -19,6 +19,7 @@ interface MarketDataTabProps {
   market: MarketDataState
   shocks: ScenarioShocks
   asofDate: string
+  isDark?: boolean
   onChangeMarket: (next: MarketDataState) => void
   onChangeShocks: (next: ScenarioShocks) => void
 }
@@ -29,6 +30,7 @@ export function MarketDataTab({
   market,
   shocks,
   asofDate,
+  isDark = false,
   onChangeMarket,
   onChangeShocks,
 }: MarketDataTabProps) {
@@ -187,18 +189,18 @@ export function MarketDataTab({
       {/* Scenario Shock Bar */}
       <section
         aria-label="시나리오 쇼크 설정"
-        className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+        className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
       >
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Zap
-              className={`h-4 w-4 ${hasShock ? 'text-amber-500' : 'text-slate-400'}`}
+              className={`h-4 w-4 ${hasShock ? 'text-amber-500' : 'text-slate-400 dark:text-slate-500'}`}
             />
-            <h2 className="text-sm font-bold text-slate-900">
+            <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
               시나리오 쇼크 (Scenario Shocks)
             </h2>
             {hasShock && (
-              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
+              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
                 쇼크 적용 중
               </span>
             )}
@@ -210,7 +212,7 @@ export function MarketDataTab({
               onClick={() =>
                 onChangeShocks({ ...shocks, usdSofrBp: shocks.usdSofrBp + 10 })
               }
-              className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+              className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
             >
               SOFR +10bp
             </button>
@@ -219,7 +221,7 @@ export function MarketDataTab({
               onClick={() =>
                 onChangeShocks({ ...shocks, usdSofrBp: shocks.usdSofrBp - 10 })
               }
-              className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+              className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
             >
               SOFR -10bp
             </button>
@@ -231,7 +233,7 @@ export function MarketDataTab({
                   vndGovZeroBp: shocks.vndGovZeroBp + 10,
                 })
               }
-              className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+              className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
             >
               VND Zero +10bp
             </button>
@@ -240,7 +242,7 @@ export function MarketDataTab({
               onClick={() =>
                 onChangeShocks({ ...shocks, fxSpotPct: shocks.fxSpotPct + 1 })
               }
-              className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+              className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
             >
               FX +1%
             </button>
@@ -250,8 +252,8 @@ export function MarketDataTab({
               onClick={() => onChangeShocks(DEFAULT_SCENARIO_SHOCKS)}
               className={`flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 ${
                 hasShock
-                  ? 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'
-                  : 'cursor-not-allowed border-slate-200 bg-slate-50 text-slate-400'
+                  ? 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 dark:border-rose-800/70 dark:bg-rose-950/60 dark:text-rose-300 dark:hover:bg-rose-950'
+                  : 'cursor-not-allowed border-slate-200 bg-slate-50 text-slate-400 dark:border-slate-800 dark:bg-slate-800/40 dark:text-slate-600'
               }`}
             >
               <RotateCcw className="h-3 w-3" />
@@ -266,14 +268,16 @@ export function MarketDataTab({
               key={field.id}
               className={`rounded-lg border px-3 py-2 transition ${
                 field.active
-                  ? 'border-amber-300 bg-amber-50/70'
-                  : 'border-slate-200 bg-slate-50/70'
+                  ? 'border-amber-300 bg-amber-50/70 dark:border-amber-700/70 dark:bg-amber-950/40'
+                  : 'border-slate-200 bg-slate-50/70 dark:border-slate-800 dark:bg-slate-800/60'
               }`}
             >
               <label
                 htmlFor={field.id}
                 className={`block text-[11px] font-semibold ${
-                  field.active ? 'text-amber-800' : 'text-slate-500'
+                  field.active
+                    ? 'text-amber-800 dark:text-amber-300'
+                    : 'text-slate-500 dark:text-slate-400'
                 }`}
               >
                 {field.label}
@@ -286,10 +290,12 @@ export function MarketDataTab({
                   value={field.value}
                   onChange={(e) => field.onChange(Number(e.target.value) || 0)}
                   className={`w-full bg-transparent pr-8 font-mono text-sm font-bold tabular-nums focus:outline-none ${
-                    field.active ? 'text-amber-950' : 'text-slate-900'
+                    field.active
+                      ? 'text-amber-950 dark:text-amber-200'
+                      : 'text-slate-900 dark:text-slate-100'
                   }`}
                 />
-                <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center text-[11px] font-medium text-slate-400">
+                <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center text-[11px] font-medium text-slate-400 dark:text-slate-500">
                   {field.unit}
                 </span>
               </div>
@@ -301,13 +307,13 @@ export function MarketDataTab({
       {/* Unified Market Data Workspace */}
       <section
         aria-label="시장데이터 커브 편집"
-        className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
+        className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900">
           <div
             role="tablist"
             aria-label="시장데이터 커브 선택"
-            className="flex flex-wrap items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5"
+            className="flex flex-wrap items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5 dark:border-slate-700 dark:bg-slate-800/80"
           >
             {(
               [
@@ -341,16 +347,16 @@ export function MarketDataTab({
                   }}
                   className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
                     isActive
-                      ? 'bg-white text-indigo-700 shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-900 dark:text-indigo-300'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
                   }`}
                 >
                   <span>{item.label}</span>
                   <span
                     className={`rounded-full px-1.5 py-0.5 text-[10px] tabular-nums ${
                       isActive
-                        ? 'bg-indigo-50 text-indigo-700'
-                        : 'bg-slate-200/70 text-slate-600'
+                        ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300'
+                        : 'bg-slate-200/70 text-slate-600 dark:bg-slate-700 dark:text-slate-300'
                     }`}
                   >
                     {item.count}
@@ -361,9 +367,9 @@ export function MarketDataTab({
           </div>
 
           <div className="flex items-center gap-2.5">
-            <span className="rounded-md bg-slate-100 px-2.5 py-1 text-xs text-slate-600">
+            <span className="rounded-md bg-slate-100 px-2.5 py-1 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-400">
               기준일{' '}
-              <span className="font-mono font-semibold text-slate-800">
+              <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">
                 {asofDate}
               </span>
             </span>
@@ -373,8 +379,8 @@ export function MarketDataTab({
               onClick={() => setShowPasteBox((v) => !v)}
               className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
                 showPasteBox
-                  ? 'border-indigo-300 bg-indigo-50 text-indigo-700'
-                  : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                  ? 'border-indigo-300 bg-indigo-50 text-indigo-700 dark:border-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300'
+                  : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
               }`}
             >
               <ClipboardPaste className="h-3.5 w-3.5" />
@@ -384,11 +390,13 @@ export function MarketDataTab({
         </div>
 
         {showPasteBox && (
-          <div className="border-b border-slate-200 bg-slate-50 p-4">
-            <p className="mb-2 text-xs text-slate-600">
+          <div className="border-b border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/60">
+            <p className="mb-2 text-xs text-slate-600 dark:text-slate-400">
               엑셀에서{' '}
-              <span className="font-mono font-semibold">Tenor | 값</span> 2열을
-              복사해 붙여넣으세요. (예:{' '}
+              <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">
+                Tenor | 값
+              </span>{' '}
+              2열을 복사해 붙여넣으세요. (예:{' '}
               <span className="font-mono">
                 {subTab === 'fx' ? '1M\t240' : '1Y\t5.54'}
               </span>
@@ -403,22 +411,22 @@ export function MarketDataTab({
                   ? 'ON\t8\n1W\t60\n1M\t240\n3M\t720'
                   : '1Y\t5.54\n2Y\t5.20\n5Y\t4.55\n10Y\t4.32'
               }
-              className="w-full rounded-lg border border-slate-300 bg-white p-2.5 font-mono text-xs focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="w-full rounded-lg border border-slate-300 bg-white p-2.5 font-mono text-xs text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
             />
             <div className="mt-2 flex items-center justify-between">
-              <span className="text-xs text-indigo-700">{pasteNotice}</span>
+              <span className="text-xs text-indigo-700 dark:text-indigo-300">{pasteNotice}</span>
               <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={() => setShowPasteBox(false)}
-                  className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                  className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
                 >
                   닫기
                 </button>
                 <button
                   type="button"
                   onClick={handleApplyPaste}
-                  className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+                  className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-400"
                 >
                   테이블 덮어쓰기 적용
                 </button>
@@ -428,20 +436,20 @@ export function MarketDataTab({
         )}
 
         {pasteNotice && !showPasteBox && (
-          <div className="border-b border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-medium text-emerald-800">
+          <div className="border-b border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-medium text-emerald-800 dark:border-emerald-800/70 dark:bg-emerald-950/50 dark:text-emerald-300">
             {pasteNotice}
           </div>
         )}
 
-        <div className="grid grid-cols-1 divide-y divide-slate-200 lg:grid-cols-12 lg:divide-x lg:divide-y-0">
+        <div className="grid grid-cols-1 divide-y divide-slate-200 dark:divide-slate-800 lg:grid-cols-12 lg:divide-x lg:divide-y-0">
           {/* Left: Anchor Input + Quote Table + Add Row */}
           <div className="flex flex-col p-4 lg:col-span-7">
             {subTab === 'fx' && (
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50/80 px-3.5 py-2.5">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50/80 px-3.5 py-2.5 dark:border-slate-800 dark:bg-slate-800/50">
                 <div className="flex items-center gap-3">
                   <label
                     htmlFor={`${uid}-fx-spot`}
-                    className="text-xs font-semibold text-slate-700"
+                    className="text-xs font-semibold text-slate-700 dark:text-slate-300"
                   >
                     USD/VND Spot 환율
                   </label>
@@ -456,11 +464,11 @@ export function MarketDataTab({
                         fxSpotUsdVnd: Number(e.target.value) || 0,
                       })
                     }
-                    className="w-36 rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-mono text-sm font-bold text-slate-900 tabular-nums focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                    className="w-36 rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-mono text-sm font-bold text-slate-900 tabular-nums focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                   />
                 </div>
                 {shocks.fxSpotPct !== 0 && (
-                  <div className="rounded-md bg-amber-100/80 px-2.5 py-1 text-xs font-medium text-amber-900 tabular-nums">
+                  <div className="rounded-md bg-amber-100/80 px-2.5 py-1 text-xs font-medium text-amber-900 tabular-nums dark:bg-amber-950/70 dark:text-amber-300">
                     쇼크 반영 Spot:{' '}
                     <span className="font-mono font-bold">
                       {formatNumber(shockedSpot, 2)}
@@ -471,11 +479,11 @@ export function MarketDataTab({
             )}
 
             {subTab === 'sofr' && (
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50/80 px-3.5 py-2.5">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50/80 px-3.5 py-2.5 dark:border-slate-800 dark:bg-slate-800/50">
                 <div className="flex items-center gap-3">
                   <label
                     htmlFor={`${uid}-sofr-1d`}
-                    className="text-xs font-semibold text-slate-700"
+                    className="text-xs font-semibold text-slate-700 dark:text-slate-300"
                   >
                     USD SOFR 1D Deposit (%)
                   </label>
@@ -490,11 +498,11 @@ export function MarketDataTab({
                         usdSofrDeposit1D: Number(e.target.value) || 0,
                       })
                     }
-                    className="w-32 rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-mono text-sm font-bold text-slate-900 tabular-nums focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                    className="w-32 rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-mono text-sm font-bold text-slate-900 tabular-nums focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                   />
                 </div>
                 {shocks.usdSofrBp !== 0 && (
-                  <div className="rounded-md bg-amber-100/80 px-2.5 py-1 text-xs font-medium text-amber-900 tabular-nums">
+                  <div className="rounded-md bg-amber-100/80 px-2.5 py-1 text-xs font-medium text-amber-900 tabular-nums dark:bg-amber-950/70 dark:text-amber-300">
                     쇼크 반영 1D:{' '}
                     <span className="font-mono font-bold">
                       {(
@@ -509,7 +517,7 @@ export function MarketDataTab({
             )}
 
             {subTab === 'vndZero' && (
-              <div className="mb-3 rounded-lg border border-indigo-200 bg-indigo-50/80 px-3.5 py-2.5 text-xs text-indigo-900">
+              <div className="mb-3 rounded-lg border border-indigo-200 bg-indigo-50/80 px-3.5 py-2.5 text-xs text-indigo-900 dark:border-indigo-800/70 dark:bg-indigo-950/50 dark:text-indigo-200">
                 포트폴리오에서 할인 기준 커브로{' '}
                 <span className="font-mono font-bold">VND-GOV-ZERO</span>를
                 선택한 VND 국채가 있을 때만 ORE 입력에 포함됩니다. (기본값{' '}
@@ -518,10 +526,10 @@ export function MarketDataTab({
               </div>
             )}
 
-            <div className="max-h-[420px] overflow-auto rounded-lg border border-slate-200">
+            <div className="max-h-[420px] overflow-auto rounded-lg border border-slate-200 dark:border-slate-800">
               {subTab === 'fx' && (
                 <table className="w-full text-left text-xs">
-                  <thead className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50 text-slate-500">
+                  <thead className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50 text-slate-500 dark:border-slate-800 dark:bg-slate-800/90 dark:text-slate-400">
                     <tr>
                       <th className="px-3 py-2 font-semibold">Tenor</th>
                       <th className="px-3 py-2 font-semibold">
@@ -536,7 +544,7 @@ export function MarketDataTab({
                       <th className="w-10 px-2 py-2" />
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 tabular-nums">
+                  <tbody className="divide-y divide-slate-100 tabular-nums dark:divide-slate-800">
                     {market.fxForwardPoints.map((row, idx) => {
                       const outright = market.fxSpotUsdVnd + row.points
                       const shockedOutright =
@@ -544,9 +552,9 @@ export function MarketDataTab({
                       return (
                         <tr
                           key={`${row.tenor}-${idx}`}
-                          className="hover:bg-slate-50"
+                          className="hover:bg-slate-50 dark:hover:bg-slate-800/50"
                         >
-                          <td className="px-3 py-1.5 font-mono font-semibold text-slate-800">
+                          <td className="px-3 py-1.5 font-mono font-semibold text-slate-800 dark:text-slate-200">
                             {row.tenor}
                           </td>
                           <td className="px-3 py-1.5">
@@ -565,17 +573,17 @@ export function MarketDataTab({
                                   ),
                                 })
                               }}
-                              className="w-28 rounded-md border border-slate-300 px-2 py-1 font-mono text-xs focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                              className="w-28 rounded-md border border-slate-300 bg-white px-2 py-1 font-mono text-xs text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
                             />
                           </td>
-                          <td className="px-3 py-1.5 text-right font-mono text-slate-700">
+                          <td className="px-3 py-1.5 text-right font-mono text-slate-700 dark:text-slate-300">
                             {formatNumber(outright, 2)}
                           </td>
                           <td
                             className={`px-3 py-1.5 text-right font-mono ${
                               activeSubTabHasShock
-                                ? 'font-semibold text-amber-800'
-                                : 'text-slate-500'
+                                ? 'font-semibold text-amber-800 dark:text-amber-300'
+                                : 'text-slate-500 dark:text-slate-400'
                             }`}
                           >
                             {formatNumber(shockedOutright, 2)}
@@ -593,7 +601,7 @@ export function MarketDataTab({
                                     ),
                                 })
                               }
-                              className="rounded-md p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                              className="rounded-md p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 dark:hover:bg-rose-950/60 dark:hover:text-rose-400"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
@@ -607,7 +615,7 @@ export function MarketDataTab({
 
               {subTab === 'sofr' && (
                 <table className="w-full text-left text-xs">
-                  <thead className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50 text-slate-500">
+                  <thead className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50 text-slate-500 dark:border-slate-800 dark:bg-slate-800/90 dark:text-slate-400">
                     <tr>
                       <th className="px-3 py-2 font-semibold">Tenor</th>
                       <th className="px-3 py-2 font-semibold">OIS Rate (%)</th>
@@ -617,13 +625,13 @@ export function MarketDataTab({
                       <th className="w-10 px-2 py-2" />
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 tabular-nums">
+                  <tbody className="divide-y divide-slate-100 tabular-nums dark:divide-slate-800">
                     {market.usdSofrOis.map((row, idx) => (
                       <tr
                         key={`${row.tenor}-${idx}`}
-                        className="hover:bg-slate-50"
+                        className="hover:bg-slate-50 dark:hover:bg-slate-800/50"
                       >
-                        <td className="px-3 py-1.5 font-mono font-semibold text-slate-800">
+                        <td className="px-3 py-1.5 font-mono font-semibold text-slate-800 dark:text-slate-200">
                           {row.tenor}
                         </td>
                         <td className="px-3 py-1.5">
@@ -641,14 +649,14 @@ export function MarketDataTab({
                                 ),
                               })
                             }}
-                            className="w-28 rounded-md border border-slate-300 px-2 py-1 font-mono text-xs focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                            className="w-28 rounded-md border border-slate-300 bg-white px-2 py-1 font-mono text-xs text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
                           />
                         </td>
                         <td
                           className={`px-3 py-1.5 text-right font-mono ${
                             activeSubTabHasShock
-                              ? 'font-semibold text-amber-800'
-                              : 'text-slate-500'
+                              ? 'font-semibold text-amber-800 dark:text-amber-300'
+                              : 'text-slate-500 dark:text-slate-400'
                           }`}
                         >
                           {(row.ratePct + shocks.usdSofrBp / 100).toFixed(4)}%
@@ -665,7 +673,7 @@ export function MarketDataTab({
                                 ),
                               })
                             }
-                            className="rounded-md p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                            className="rounded-md p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 dark:hover:bg-rose-950/60 dark:hover:text-rose-400"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -678,7 +686,7 @@ export function MarketDataTab({
 
               {subTab === 'vndZero' && (
                 <table className="w-full text-left text-xs">
-                  <thead className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50 text-slate-500">
+                  <thead className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50 text-slate-500 dark:border-slate-800 dark:bg-slate-800/90 dark:text-slate-400">
                     <tr>
                       <th className="px-3 py-2 font-semibold">Tenor</th>
                       <th className="px-3 py-2 font-semibold">
@@ -690,13 +698,13 @@ export function MarketDataTab({
                       <th className="w-10 px-2 py-2" />
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 tabular-nums">
+                  <tbody className="divide-y divide-slate-100 tabular-nums dark:divide-slate-800">
                     {market.vndGovZero.map((row, idx) => (
                       <tr
                         key={`${row.tenor}-${idx}`}
-                        className="hover:bg-slate-50"
+                        className="hover:bg-slate-50 dark:hover:bg-slate-800/50"
                       >
-                        <td className="px-3 py-1.5 font-mono font-semibold text-slate-800">
+                        <td className="px-3 py-1.5 font-mono font-semibold text-slate-800 dark:text-slate-200">
                           {row.tenor}
                         </td>
                         <td className="px-3 py-1.5">
@@ -714,14 +722,14 @@ export function MarketDataTab({
                                 ),
                               })
                             }}
-                            className="w-28 rounded-md border border-slate-300 px-2 py-1 font-mono text-xs focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                            className="w-28 rounded-md border border-slate-300 bg-white px-2 py-1 font-mono text-xs text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
                           />
                         </td>
                         <td
                           className={`px-3 py-1.5 text-right font-mono ${
                             activeSubTabHasShock
-                              ? 'font-semibold text-amber-800'
-                              : 'text-slate-500'
+                              ? 'font-semibold text-amber-800 dark:text-amber-300'
+                              : 'text-slate-500 dark:text-slate-400'
                           }`}
                         >
                           {(row.ratePct + shocks.vndGovZeroBp / 100).toFixed(4)}
@@ -739,7 +747,7 @@ export function MarketDataTab({
                                 ),
                               })
                             }
-                            className="rounded-md p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                            className="rounded-md p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 dark:hover:bg-rose-950/60 dark:hover:text-rose-400"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -761,7 +769,7 @@ export function MarketDataTab({
                 autoCapitalize="characters"
                 value={newTenor}
                 onChange={(e) => setNewTenor(e.target.value)}
-                className="w-28 rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono text-xs uppercase focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                className="w-28 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs uppercase text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
               />
               <input
                 type="number"
@@ -772,12 +780,12 @@ export function MarketDataTab({
                 }
                 value={newValue}
                 onChange={(e) => setNewValue(e.target.value)}
-                className="w-44 rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono text-xs focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                className="w-44 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
               />
               <button
                 type="button"
                 onClick={handleAddRow}
-                className="flex items-center gap-1 rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                className="flex items-center gap-1 rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>테너 추가</span>
@@ -786,13 +794,13 @@ export function MarketDataTab({
           </div>
 
           {/* Right: Live Curve Preview */}
-          <div className="flex flex-col bg-slate-50/50 p-4 lg:col-span-5">
+          <div className="flex flex-col bg-slate-50/50 p-4 dark:bg-slate-900/40 lg:col-span-5">
             <div className="mb-3 flex items-center justify-between">
               <div>
-                <h3 className="text-xs font-bold text-slate-900">
+                <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100">
                   커브 미리보기
                 </h3>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
                   {subTab === 'fx'
                     ? 'USD/VND Outright 선물환율'
                     : subTab === 'sofr'
@@ -801,18 +809,18 @@ export function MarketDataTab({
                 </p>
               </div>
               {activeSubTabHasShock && (
-                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
+                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
                   쇼크 비교 중
                 </span>
               )}
             </div>
 
-            <div className="mb-4 grid grid-cols-3 gap-2 rounded-lg border border-slate-200/80 bg-white p-2.5 text-xs tabular-nums">
+            <div className="mb-4 grid grid-cols-3 gap-2 rounded-lg border border-slate-200/80 bg-white p-2.5 text-xs tabular-nums dark:border-slate-800 dark:bg-slate-900">
               <div>
-                <p className="text-[10px] font-medium text-slate-500">
+                <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
                   최단 ({firstPoint?.tenor || '-'})
                 </p>
-                <p className="mt-0.5 font-mono text-xs font-bold text-slate-900">
+                <p className="mt-0.5 font-mono text-xs font-bold text-slate-900 dark:text-slate-100">
                   {firstPoint
                     ? subTab === 'fx'
                       ? formatNumber(firstPoint.base, 0)
@@ -821,10 +829,10 @@ export function MarketDataTab({
                 </p>
               </div>
               <div>
-                <p className="text-[10px] font-medium text-slate-500">
+                <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
                   최장 ({lastPoint?.tenor || '-'})
                 </p>
-                <p className="mt-0.5 font-mono text-xs font-bold text-slate-900">
+                <p className="mt-0.5 font-mono text-xs font-bold text-slate-900 dark:text-slate-100">
                   {lastPoint
                     ? subTab === 'fx'
                       ? formatNumber(lastPoint.base, 0)
@@ -833,24 +841,27 @@ export function MarketDataTab({
                 </p>
               </div>
               <div>
-                <p className="text-[10px] font-medium text-slate-500">테너 수</p>
-                <p className="mt-0.5 font-mono text-xs font-bold text-slate-900">
+                <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400">테너 수</p>
+                <p className="mt-0.5 font-mono text-xs font-bold text-slate-900 dark:text-slate-100">
                   {previewChartData.length}개
                 </p>
               </div>
             </div>
 
-            <div className="h-72 w-full rounded-lg border border-slate-200/80 bg-white p-3">
+            <div className="h-72 w-full rounded-lg border border-slate-200/80 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={previewChartData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    stroke={isDark ? '#334155' : '#e2e8f0'}
+                  />
                   <XAxis
                     dataKey="tenor"
-                    tick={{ fontSize: 10, fill: '#64748b' }}
+                    tick={{ fontSize: 10, fill: isDark ? '#94a3b8' : '#64748b' }}
                     minTickGap={16}
                   />
                   <YAxis
-                    tick={{ fontSize: 10, fill: '#64748b' }}
+                    tick={{ fontSize: 10, fill: isDark ? '#94a3b8' : '#64748b' }}
                     domain={['auto', 'auto']}
                     width={54}
                     tickFormatter={(v) =>
@@ -860,6 +871,18 @@ export function MarketDataTab({
                     }
                   />
                   <Tooltip
+                    contentStyle={
+                      isDark
+                        ? {
+                            backgroundColor: '#0f172a',
+                            borderColor: '#334155',
+                            color: '#f1f5f9',
+                            borderRadius: '0.5rem',
+                            fontSize: '12px',
+                          }
+                        : { borderRadius: '0.5rem', fontSize: '12px' }
+                    }
+                    labelStyle={isDark ? { color: '#cbd5e1' } : undefined}
                     formatter={(value: number) =>
                       subTab === 'fx'
                         ? `${formatNumber(Number(value), 2)} VND`
@@ -871,7 +894,7 @@ export function MarketDataTab({
                     type="monotone"
                     dataKey="base"
                     name="기준 커브"
-                    stroke="#4f46e5"
+                    stroke={isDark ? '#818cf8' : '#4f46e5'}
                     strokeWidth={2}
                     dot={false}
                   />
@@ -880,7 +903,7 @@ export function MarketDataTab({
                       type="monotone"
                       dataKey="shocked"
                       name="쇼크 반영"
-                      stroke="#d97706"
+                      stroke={isDark ? '#fbbf24' : '#d97706'}
                       strokeWidth={2}
                       strokeDasharray="4 3"
                       dot={false}

@@ -3,9 +3,29 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        var t = localStorage.getItem('ore-pricer:theme');
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) {
+          meta.content = t === 'light' || t === 'dark' ? t : 'light dark';
+        }
+        var isDark =
+          t === 'dark' ||
+          (!t &&
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.classList.toggle('dark', isDark);
+        var fs = localStorage.getItem('ore-pricer:font-scale');
+        if (fs === 'sm' || fs === 'md' || fs === 'lg' || fs === 'xl') {
+          document.documentElement.dataset.fontScale = fs;
+        }
+      } catch (e) {}
+    </script>
     <title>ORE Pricer — USD/VND FX Forward & VND 국채 평가</title>
   </head>
-  <body class="bg-slate-50 text-slate-900 antialiased">
+  <body class="bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

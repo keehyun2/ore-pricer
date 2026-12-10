@@ -115,10 +115,10 @@ export function PortfolioTab({
   return (
     <section
       aria-label="포트폴리오 거래 관리"
-      className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
+      className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
     >
-      <div className="grid grid-cols-1 divide-y divide-slate-200 lg:grid-cols-12 lg:divide-x lg:divide-y-0">
-        <div className="bg-slate-50/70 lg:col-span-4">
+      <div className="grid grid-cols-1 divide-y divide-slate-200 dark:divide-slate-800 lg:grid-cols-12 lg:divide-x lg:divide-y-0">
+        <div className="bg-slate-50/70 dark:bg-slate-900/60 lg:col-span-4">
           <TradeList
             trades={trades}
             selectedId={selectedTrade?.id || ''}
@@ -131,20 +131,20 @@ export function PortfolioTab({
           />
         </div>
 
-        <div className="bg-white lg:col-span-8">
+        <div className="bg-white dark:bg-slate-900 lg:col-span-8">
           {!selectedTrade ? (
             <div className="flex min-h-[360px] flex-col items-center justify-center gap-3 px-6 py-12 text-center">
-              <p className="text-sm font-semibold text-slate-800">
+              <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
                 등록된 포트폴리오 거래가 없습니다
               </p>
-              <p className="max-w-sm text-xs text-slate-500">
+              <p className="max-w-sm text-xs text-slate-500 dark:text-slate-400">
                 아래 버튼으로 FX Forward 또는 VND 고정금리 국채를 추가하면 상세 조건을 바로 편집할 수 있습니다.
               </p>
               <div className="mt-2 flex flex-wrap justify-center gap-2">
                 <button
                   type="button"
                   onClick={handleAddFxForward}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300 dark:hover:bg-emerald-950"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>FX Forward 추가</span>
@@ -152,7 +152,7 @@ export function PortfolioTab({
                 <button
                   type="button"
                   onClick={handleAddBond}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-indigo-800 transition hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-indigo-800 transition hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-indigo-800/70 dark:bg-indigo-950/60 dark:text-indigo-300 dark:hover:bg-indigo-950"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>VND 국채 추가</span>

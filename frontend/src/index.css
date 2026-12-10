@@ -3,9 +3,43 @@
 @tailwind utilities;
 
 @layer base {
-  body {
-    @apply bg-slate-50 text-slate-900 font-sans;
+  :root {
+    color-scheme: light dark;
   }
+
+  :root:has(> head > meta[name='color-scheme'][content='dark']),
+  html.dark {
+    color-scheme: dark;
+  }
+
+  :root:has(> head > meta[name='color-scheme'][content='light']),
+  html:not(.dark) {
+    color-scheme: light;
+  }
+
+  html[data-font-scale='sm'] {
+    font-size: 87.5%;
+  }
+
+  html[data-font-scale='md'] {
+    font-size: 100%;
+  }
+
+  html[data-font-scale='lg'] {
+    font-size: 112.5%;
+  }
+
+  html[data-font-scale='xl'] {
+    font-size: 125%;
+  }
+
+  body {
+    @apply bg-slate-50 text-slate-900 font-sans dark:bg-slate-950 dark:text-slate-100;
+  }
+}
+
+.code-surface {
+  color-scheme: dark;
 }
 
 .tabular-nums {
