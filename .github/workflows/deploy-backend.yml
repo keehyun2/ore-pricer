@@ -2,9 +2,15 @@ name: Backend Deploy
 
 on:
   push:
-    tags:
-      - 'be-v*'
+    branches:
+      - master
+    paths:
+      - 'backend/**'
   workflow_dispatch:
+
+concurrency:
+  group: backend-deploy
+  cancel-in-progress: false
 
 jobs:
   deploy:

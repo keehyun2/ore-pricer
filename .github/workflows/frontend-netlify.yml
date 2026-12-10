@@ -2,9 +2,16 @@ name: Frontend - Netlify Deploy
 
 on:
   push:
-    tags:
-      - 'fe-v*'
+    branches:
+      - master
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/frontend-netlify.yml'
   workflow_dispatch:
+
+concurrency:
+  group: frontend-netlify-deploy
+  cancel-in-progress: false
 
 jobs:
   deploy:

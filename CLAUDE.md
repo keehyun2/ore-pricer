@@ -164,17 +164,15 @@ These examples can still be accessed via API but are not shown in the frontend e
 ### Deployment
 
 ```bash
-# Deploy frontend (Netlify -> https://ore.no-1.top/): create and push fe-v* tag
-git tag fe-v1.0.5
-git push origin fe-v1.0.5
+# Deploy frontend (Netlify -> https://ore.no-1.top/):
+# Automatically triggered on push to master when frontend/** changes (or workflow_dispatch)
 
-# Deploy backend (Ubuntu server -> https://api.no-1.top/ore/): create and push be-v* tag
-git tag be-v1.0.0
-git push origin be-v1.0.0
+# Deploy backend (Ubuntu server -> https://api.no-1.top/ore/):
+# Automatically triggered on push to master when backend/** changes (or workflow_dispatch)
 
 # GitHub Actions will:
-# - fe-v* (.github/workflows/frontend-netlify.yml): npm ci -> test -> build -> Netlify prod deploy
-# - be-v* (.github/workflows/deploy-backend.yml): build static Go binary -> SSH upload -> restart service
+# - frontend/** (.github/workflows/frontend-netlify.yml): npm ci -> test -> build -> Netlify prod deploy
+# - backend/** (.github/workflows/deploy-backend.yml): build static Go binary -> SSH upload -> restart service
 ```
 
 ### Server Environment
