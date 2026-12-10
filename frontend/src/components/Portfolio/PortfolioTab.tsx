@@ -1,3 +1,4 @@
+import { Plus } from 'lucide-react'
 import { addTenorToDate } from '../../lib/finance'
 import type { FxForwardTrade, Trade, VndBondTrade } from '../../types/ore'
 import { FxForwardForm } from './FxForwardForm'
@@ -112,39 +113,67 @@ export function PortfolioTab({
   }
 
   return (
-    <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-      <div className="lg:col-span-4">
-        <TradeList
-          trades={trades}
-          selectedId={selectedTrade?.id || ''}
-          onSelect={onSelectTrade}
-          onToggleEnabled={handleToggleEnabled}
-          onAddFxForward={handleAddFxForward}
-          onAddBond={handleAddBond}
-          onDuplicate={handleDuplicate}
-          onDelete={handleDelete}
-        />
-      </div>
+    <section
+      aria-label="포트폴리오 거래 관리"
+      className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
+    >
+      <div className="grid grid-cols-1 divide-y divide-slate-200 lg:grid-cols-12 lg:divide-x lg:divide-y-0">
+        <div className="bg-slate-50/70 lg:col-span-4">
+          <TradeList
+            trades={trades}
+            selectedId={selectedTrade?.id || ''}
+            onSelect={onSelectTrade}
+            onToggleEnabled={handleToggleEnabled}
+            onAddFxForward={handleAddFxForward}
+            onAddBond={handleAddBond}
+            onDuplicate={handleDuplicate}
+            onDelete={handleDelete}
+          />
+        </div>
 
-      <div className="lg:col-span-8">
-        {!selectedTrade ? (
-          <div className="flex h-64 items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white text-sm text-slate-500">
-            왼쪽에서 거래를 선택하거나 새 거래를 추가하세요.
-          </div>
-        ) : selectedTrade.tradeType === 'FxForward' ? (
-          <FxForwardForm
-            trade={selectedTrade}
-            asofDate={asofDate}
-            spotUsdVnd={spotUsdVnd}
-            onChange={(updated) => handleUpdateTrade(selectedTrade.id, updated)}
-          />
-        ) : (
-          <VndBondForm
-            trade={selectedTrade}
-            onChange={(updated) => handleUpdateTrade(selectedTrade.id, updated)}
-          />
-        )}
+        <div className="bg-white lg:col-span-8">
+          {!selectedTrade ? (
+            <div className="flex min-h-[360px] flex-col items-center justify-center gap-3 px-6 py-12 text-center">
+              <p className="text-sm font-semibold text-slate-800">
+                등록된 포트폴리오 거래가 없습니다
+              </p>
+              <p className="max-w-sm text-xs text-slate-500">
+                아래 버튼으로 FX Forward 또는 VND 고정금리 국채를 추가하면 상세 조건을 바로 편집할 수 있습니다.
+              </p>
+              <div className="mt-2 flex flex-wrap justify-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleAddFxForward}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>FX Forward 추가</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleAddBond}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-indigo-800 transition hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>VND 국채 추가</span>
+                </button>
+              </div>
+            </div>
+          ) : selectedTrade.tradeType === 'FxForward' ? (
+            <FxForwardForm
+              trade={selectedTrade}
+              asofDate={asofDate}
+              spotUsdVnd={spotUsdVnd}
+              onChange={(updated) => handleUpdateTrade(selectedTrade.id, updated)}
+            />
+          ) : (
+            <VndBondForm
+              trade={selectedTrade}
+              onChange={(updated) => handleUpdateTrade(selectedTrade.id, updated)}
+            />
+          )}
+        </div>
       </div>
-    </div>
+    </section>
   )
 }

@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { addTenorToDate } from '../../lib/finance'
 import { formatNumber } from '../../lib/format'
 import type { FxForwardTrade } from '../../types/ore'
@@ -17,6 +18,17 @@ export function FxForwardForm({
   spotUsdVnd,
   onChange,
 }: FxForwardFormProps) {
+  const uid = useId()
+  const headingId = `${uid}-heading`
+  const tradeIdInput = `${uid}-trade-id`
+  const valueDateInput = `${uid}-value-date`
+  const usdAmountInput = `${uid}-usd-amount`
+  const contractRateInput = `${uid}-contract-rate`
+  const contractRateHint = `${uid}-contract-rate-hint`
+  const vndAmountInput = `${uid}-vnd-amount`
+  const counterpartyInput = `${uid}-counterparty`
+  const nettingSetInput = `${uid}-netting-set`
+
   const isBuyUsd = trade.boughtCurrency === 'USD'
   const usdAmount = isBuyUsd ? trade.boughtAmount : trade.soldAmount
   const vndAmount = isBuyUsd ? trade.soldAmount : trade.boughtAmount
@@ -66,22 +78,41 @@ export function FxForwardForm({
   const rateDiffFromSpot = contractRate - spotUsdVnd
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+    <form
+      aria-labelledby={headingId}
+      onSubmit={(e) => e.preventDefault()}
+      className="p-5 sm:p-6"
+    >
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-4">
         <div>
-          <span className="rounded bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-800">
-            FxForward · USD/VND
-          </span>
-          <h3 className="mt-1 text-base font-bold text-slate-900">
-            선물환 계약 상세
+          <div className="flex items-center gap-2">
+            <span className="rounded bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-800">
+              FxForward · USD/VND
+            </span>
+            {!trade.enabled && (
+              <span className="rounded bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
+                평가 제외됨
+              </span>
+            )}
+          </div>
+          <h3 id={headingId} className="mt-1.5 text-base font-bold text-slate-900">
+            선물환 계약 상세{' '}
+            <span className="font-mono text-sm font-semibold text-slate-500">
+              ({trade.id || '미지정'})
+            </span>
           </h3>
         </div>
 
-        <div className="flex rounded-lg border border-slate-200 bg-slate-50 p-1 text-xs font-semibold">
+        <div
+          role="group"
+          aria-label="거래 방향"
+          className="flex rounded-lg border border-slate-200 bg-slate-50 p-1 text-xs font-semibold"
+        >
           <button
             type="button"
+            aria-pressed={isBuyUsd}
             onClick={() => setDirection(true)}
-            className={`rounded-md px-3 py-1.5 transition ${
+            className={`rounded-md px-3 py-1.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
               isBuyUsd
                 ? 'bg-emerald-600 text-white shadow-sm'
                 : 'text-slate-600 hover:text-slate-900'
@@ -91,8 +122,9 @@ export function FxForwardForm({
           </button>
           <button
             type="button"
+            aria-pressed={!isBuyUsd}
             onClick={() => setDirection(false)}
-            className={`rounded-md px-3 py-1.5 transition ${
+            className={`rounded-md px-3 py-1.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
               !isBuyUsd
                 ? 'bg-indigo-600 text-white shadow-sm'
                 : 'text-slate-600 hover:text-slate-900'
@@ -103,149 +135,225 @@ export function FxForwardForm({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 gap-2.5 rounded-lg border border-slate-200/80 bg-slate-50/80 p-3.5 sm:grid-cols-3">
         <div>
-          <label className="mb-1 block text-xs font-semibold text-slate-600">
-            거래 ID (Trade ID)
-          </label>
-          <input
-            type="text"
-            value={trade.id}
-            onChange={(e) => onChange({ ...trade, id: e.target.value })}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-          />
-        </div>
-
-        <div>
-          <label className="mb-1 block text-xs font-semibold text-slate-600">
-            결제일 (Value Date)
-          </label>
-          <input
-            type="date"
-            value={trade.valueDate}
-            onChange={(e) => onChange({ ...trade, valueDate: e.target.value })}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-          />
-          <div className="mt-1.5 flex flex-wrap gap-1">
-            {VALUE_DATE_TENORS.map((tenor) => (
-              <button
-                key={tenor}
-                type="button"
-                onClick={() =>
-                  onChange({
-                    ...trade,
-                    valueDate: addTenorToDate(asofDate, tenor),
-                  })
-                }
-                className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600 hover:bg-slate-100"
-              >
-                +{tenor}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div>
-          <label className="mb-1 block text-xs font-semibold text-slate-600">
-            USD 명목금액 ({isBuyUsd ? '매수' : '매도'})
-          </label>
-          <input
-            type="number"
-            step="1000"
-            value={usdAmount}
-            onChange={(e) => handleUsdChange(Number(e.target.value))}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm tabular-nums focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-          />
-          <div className="mt-1.5 flex flex-wrap gap-1">
-            {[100_000, 1_000_000, 5_000_000, 10_000_000].map((amt) => (
-              <button
-                key={amt}
-                type="button"
-                onClick={() => handleUsdChange(amt)}
-                className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600 hover:bg-slate-100"
-              >
-                ${amt >= 1_000_000 ? `${amt / 1_000_000}M` : `${amt / 1000}K`}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div>
-          <label className="mb-1 block text-xs font-semibold text-slate-600">
-            약정 선물환율 (USD/VND)
-          </label>
-          <input
-            type="number"
-            step="1"
-            value={Number(contractRate.toFixed(2))}
-            onChange={(e) => handleContractRateChange(Number(e.target.value))}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm tabular-nums focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-          />
-          <p className="mt-1.5 text-[11px] text-slate-500 tabular-nums">
-            현재 Spot: <span className="font-semibold">{formatNumber(spotUsdVnd, 0)}</span>{' '}
-            (차이: {rateDiffFromSpot >= 0 ? '+' : ''}
-            {formatNumber(rateDiffFromSpot, 2)} VND)
+          <p className="text-[11px] font-medium text-slate-500">매수 금액</p>
+          <p className="mt-0.5 font-mono text-sm font-bold text-emerald-700 tabular-nums">
+            {formatNumber(trade.boughtAmount, trade.boughtCurrency === 'VND' ? 0 : 2)}{' '}
+            {trade.boughtCurrency}
           </p>
         </div>
-
         <div>
-          <label className="mb-1 block text-xs font-semibold text-slate-600">
-            VND 금액 ({isBuyUsd ? '매도' : '매수'})
-          </label>
-          <input
-            type="number"
-            step="1000000"
-            value={vndAmount}
-            onChange={(e) => handleVndChange(Number(e.target.value))}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm tabular-nums focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-          />
+          <p className="text-[11px] font-medium text-slate-500">매도 금액</p>
+          <p className="mt-0.5 font-mono text-sm font-bold text-rose-700 tabular-nums">
+            {formatNumber(trade.soldAmount, trade.soldCurrency === 'VND' ? 0 : 2)}{' '}
+            {trade.soldCurrency}
+          </p>
         </div>
-
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-600">
-              거래상대방
-            </label>
-            <input
-              type="text"
-              value={trade.counterparty}
-              onChange={(e) =>
-                onChange({ ...trade, counterparty: e.target.value })
-              }
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-600">
-              NettingSet
-            </label>
-            <input
-              type="text"
-              value={trade.nettingSet}
-              onChange={(e) =>
-                onChange({ ...trade, nettingSet: e.target.value })
-              }
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-            />
-          </div>
+        <div>
+          <p className="text-[11px] font-medium text-slate-500">
+            내재 약정환율 · 결제일
+          </p>
+          <p className="mt-0.5 font-mono text-sm font-bold text-slate-900 tabular-nums">
+            {formatNumber(contractRate, 2)}{' '}
+            <span className="text-xs font-medium text-slate-500">
+              ({trade.valueDate})
+            </span>
+          </p>
         </div>
       </div>
 
-      <div className="mt-5 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-700">
-        <span className="font-semibold text-slate-900">거래 요약:</span>{' '}
-        결제일 <span className="font-mono font-semibold">{trade.valueDate}</span>에{' '}
-        <span className="font-mono font-semibold text-emerald-700">
-          {formatNumber(trade.boughtAmount, trade.boughtCurrency === 'VND' ? 0 : 2)}{' '}
-          {trade.boughtCurrency}
-        </span>
-        를 매수하고{' '}
-        <span className="font-mono font-semibold text-rose-700">
-          {formatNumber(trade.soldAmount, trade.soldCurrency === 'VND' ? 0 : 2)}{' '}
-          {trade.soldCurrency}
-        </span>
-        를 매도합니다 (내재 약정환율{' '}
-        <span className="font-mono font-semibold">{formatNumber(contractRate, 2)}</span>).
+      <div className="mt-5 space-y-6">
+        <fieldset>
+          <legend className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-500">
+            계약 조건 및 금액
+          </legend>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label
+                htmlFor={usdAmountInput}
+                className="mb-1 block text-xs font-semibold text-slate-700"
+              >
+                USD 명목금액 ({isBuyUsd ? '매수' : '매도'})
+              </label>
+              <input
+                id={usdAmountInput}
+                name="usdAmount"
+                type="number"
+                step="1000"
+                value={usdAmount}
+                onChange={(e) => handleUsdChange(Number(e.target.value))}
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm tabular-nums focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              />
+              <div className="mt-1.5 flex flex-wrap gap-1.5">
+                {[100_000, 1_000_000, 5_000_000, 10_000_000].map((amt) => (
+                  <button
+                    key={amt}
+                    type="button"
+                    onClick={() => handleUsdChange(amt)}
+                    className="rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-600 transition hover:border-slate-300 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                  >
+                    ${amt >= 1_000_000 ? `${amt / 1_000_000}M` : `${amt / 1000}K`}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <label
+                htmlFor={contractRateInput}
+                className="mb-1 block text-xs font-semibold text-slate-700"
+              >
+                약정 선물환율 (USD/VND)
+              </label>
+              <input
+                id={contractRateInput}
+                name="contractRate"
+                type="number"
+                step="1"
+                value={Number(contractRate.toFixed(2))}
+                aria-describedby={contractRateHint}
+                onChange={(e) => handleContractRateChange(Number(e.target.value))}
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm tabular-nums focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              />
+              <p
+                id={contractRateHint}
+                className="mt-1.5 text-[11px] text-slate-500 tabular-nums"
+              >
+                현재 Spot:{' '}
+                <span className="font-semibold text-slate-700">
+                  {formatNumber(spotUsdVnd, 0)}
+                </span>{' '}
+                (차이: {rateDiffFromSpot >= 0 ? '+' : ''}
+                {formatNumber(rateDiffFromSpot, 2)} VND)
+              </p>
+            </div>
+
+            <div>
+              <label
+                htmlFor={vndAmountInput}
+                className="mb-1 block text-xs font-semibold text-slate-700"
+              >
+                VND 금액 ({isBuyUsd ? '매도' : '매수'})
+              </label>
+              <input
+                id={vndAmountInput}
+                name="vndAmount"
+                type="number"
+                step="1000000"
+                value={vndAmount}
+                onChange={(e) => handleVndChange(Number(e.target.value))}
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm tabular-nums focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor={valueDateInput}
+                className="mb-1 block text-xs font-semibold text-slate-700"
+              >
+                결제일 (Value Date)
+              </label>
+              <input
+                id={valueDateInput}
+                name="valueDate"
+                type="date"
+                value={trade.valueDate}
+                onChange={(e) => onChange({ ...trade, valueDate: e.target.value })}
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              />
+              <div className="mt-1.5 flex flex-wrap gap-1.5">
+                {VALUE_DATE_TENORS.map((tenor) => (
+                  <button
+                    key={tenor}
+                    type="button"
+                    onClick={() =>
+                      onChange({
+                        ...trade,
+                        valueDate: addTenorToDate(asofDate, tenor),
+                      })
+                    }
+                    className="rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-600 transition hover:border-slate-300 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                  >
+                    +{tenor}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset className="border-t border-slate-100 pt-5">
+          <legend className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-500">
+            식별 및 거래상대방
+          </legend>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div>
+              <label
+                htmlFor={tradeIdInput}
+                className="mb-1 block text-xs font-semibold text-slate-700"
+              >
+                거래 ID (Trade ID)
+              </label>
+              <input
+                id={tradeIdInput}
+                name="tradeId"
+                type="text"
+                spellCheck={false}
+                autoCapitalize="none"
+                autoCorrect="off"
+                value={trade.id}
+                onChange={(e) => onChange({ ...trade, id: e.target.value })}
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor={counterpartyInput}
+                className="mb-1 block text-xs font-semibold text-slate-700"
+              >
+                거래상대방
+              </label>
+              <input
+                id={counterpartyInput}
+                name="counterparty"
+                type="text"
+                spellCheck={false}
+                autoCapitalize="none"
+                autoCorrect="off"
+                value={trade.counterparty}
+                onChange={(e) =>
+                  onChange({ ...trade, counterparty: e.target.value })
+                }
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor={nettingSetInput}
+                className="mb-1 block text-xs font-semibold text-slate-700"
+              >
+                NettingSet
+              </label>
+              <input
+                id={nettingSetInput}
+                name="nettingSet"
+                type="text"
+                spellCheck={false}
+                autoCapitalize="none"
+                autoCorrect="off"
+                value={trade.nettingSet}
+                onChange={(e) =>
+                  onChange({ ...trade, nettingSet: e.target.value })
+                }
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              />
+            </div>
+          </div>
+        </fieldset>
       </div>
-    </div>
+    </form>
   )
 }
