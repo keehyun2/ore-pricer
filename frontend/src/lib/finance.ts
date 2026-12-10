@@ -151,6 +151,38 @@ export function computeFxForwardAnalytics(
   }
 }
 
+export function formatLocalIsoDate(date: Date): string {
+  const yyyy = date.getFullYear()
+  const mm = String(date.getMonth() + 1).padStart(2, '0')
+  const dd = String(date.getDate()).padStart(2, '0')
+  return `${yyyy}-${mm}-${dd}`
+}
+
+export function adjustWeekendDate(
+  isoDate: string,
+  direction: 'preceding' | 'following' = 'preceding'
+): string {
+  const ms = parseIsoDateUTC(isoDate)
+  if (!Number.isFinite(ms)) return isoDate
+  const d = new Date(ms)
+  const dow = d.getUTCDay()
+  if (dow === 6) {
+    d.setUTCDate(d.getUTCDate() + (direction === 'preceding' ? -1 : 2))
+  } else if (dow === 0) {
+    d.setUTCDate(d.getUTCDate() + (direction === 'preceding' ? -2 : 1))
+  } else {
+    return isoDate
+  }
+  const yyyy = d.getUTCFullYear()
+  const mm = String(d.getUTCMonth() + 1).padStart(2, '0')
+  const dd = String(d.getUTCDate()).padStart(2, '0')
+  return `${yyyy}-${mm}-${dd}`
+}
+
+export function getTodayBusinessDate(now: Date = new Date()): string {
+  return adjustWeekendDate(formatLocalIsoDate(now), 'preceding')
+}
+
 export function addTenorToDate(isoDate: string, tenor: string): string {
   const startMs = parseIsoDateUTC(isoDate)
   if (!Number.isFinite(startMs)) return isoDate

@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
   addTenorToDate,
+  adjustWeekendDate,
   computeBondAnalytics,
   computeZeroRatePct,
+  getTodayBusinessDate,
   parseTabularQuotes,
 } from '../finance'
 import type { V2CashflowRow, V2NPVRow } from '../../types/ore'
@@ -71,5 +73,20 @@ describe('finance helpers', () => {
     expect(addTenorToDate('2026-05-28', '1W')).toBe('2026-06-04')
     expect(addTenorToDate('2026-05-28', '3M')).toBe('2026-08-28')
     expect(addTenorToDate('2026-05-28', '10Y')).toBe('2036-05-28')
+  })
+
+  it('adjusts weekend dates to preceding Friday or following Monday', () => {
+    // 2026-12-12 is Saturday, 2026-12-13 is Sunday
+    expect(adjustWeekendDate('2026-12-11', 'preceding')).toBe('2026-12-11')
+    expect(adjustWeekendDate('2026-12-12', 'preceding')).toBe('2026-12-11')
+    expect(adjustWeekendDate('2026-12-13', 'preceding')).toBe('2026-12-11')
+    expect(adjustWeekendDate('2026-12-12', 'following')).toBe('2026-12-14')
+    expect(adjustWeekendDate('2026-12-13', 'following')).toBe('2026-12-14')
+  })
+
+  it('returns local business date rolling weekends back to Friday', () => {
+    expect(getTodayBusinessDate(new Date(2026, 11, 10, 12, 0, 0))).toBe('2026-12-10') // Thu
+    expect(getTodayBusinessDate(new Date(2026, 11, 12, 9, 0, 0))).toBe('2026-12-11') // Sat -> Fri
+    expect(getTodayBusinessDate(new Date(2026, 11, 13, 23, 30, 0))).toBe('2026-12-11') // Sun -> Fri
   })
 })

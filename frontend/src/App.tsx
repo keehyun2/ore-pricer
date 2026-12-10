@@ -13,11 +13,11 @@ import { ResultsTab } from './components/Results/ResultsTab'
 import { SettingsModal } from './components/SettingsModal'
 import { XmlDebugTab } from './components/XmlDebug/XmlDebugTab'
 import {
+  createDefaultTrades,
+  createDefaultValuationSettings,
   DEFAULT_API_BASE_URL,
   DEFAULT_MARKET_DATA,
   DEFAULT_SCENARIO_SHOCKS,
-  DEFAULT_TRADES,
-  DEFAULT_VALUATION_SETTINGS,
 } from './data/defaults'
 import { generateOreFiles } from './lib/oreGenerator'
 import { useDisplayPreferences } from './lib/useDisplayPreferences'
@@ -44,17 +44,20 @@ interface PersistedWorkspace {
 }
 
 function loadPersistedWorkspace(): PersistedWorkspace {
+  const defaultSettings = createDefaultValuationSettings()
+  const defaultTrades = createDefaultTrades(defaultSettings.asofDate)
+
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<PersistedWorkspace>
       return {
         apiBaseUrl: parsed.apiBaseUrl || DEFAULT_API_BASE_URL,
-        settings: { ...DEFAULT_VALUATION_SETTINGS, ...parsed.settings },
+        settings: { ...defaultSettings, ...parsed.settings },
         trades:
           Array.isArray(parsed.trades) && parsed.trades.length > 0
             ? parsed.trades
-            : DEFAULT_TRADES,
+            : defaultTrades,
         market: { ...DEFAULT_MARKET_DATA, ...parsed.market },
         shocks: { ...DEFAULT_SCENARIO_SHOCKS, ...parsed.shocks },
       }
@@ -65,8 +68,8 @@ function loadPersistedWorkspace(): PersistedWorkspace {
 
   return {
     apiBaseUrl: DEFAULT_API_BASE_URL,
-    settings: DEFAULT_VALUATION_SETTINGS,
-    trades: DEFAULT_TRADES,
+    settings: defaultSettings,
+    trades: defaultTrades,
     market: DEFAULT_MARKET_DATA,
     shocks: DEFAULT_SCENARIO_SHOCKS,
   }
@@ -220,7 +223,7 @@ export function App() {
     try {
       const parsed = JSON.parse(jsonText) as Partial<PersistedWorkspace>
       if (parsed.settings) {
-        setSettings({ ...DEFAULT_VALUATION_SETTINGS, ...parsed.settings })
+        setSettings({ ...createDefaultValuationSettings(), ...parsed.settings })
       }
       if (Array.isArray(parsed.trades) && parsed.trades.length > 0) {
         setTrades(parsed.trades)
@@ -239,11 +242,13 @@ export function App() {
   }
 
   const handleResetDefaults = () => {
-    setSettings(DEFAULT_VALUATION_SETTINGS)
-    setTrades(DEFAULT_TRADES)
+    const nextSettings = createDefaultValuationSettings()
+    const nextTrades = createDefaultTrades(nextSettings.asofDate)
+    setSettings(nextSettings)
+    setTrades(nextTrades)
     setMarket(DEFAULT_MARKET_DATA)
     setShocks(DEFAULT_SCENARIO_SHOCKS)
-    setSelectedTradeId(DEFAULT_TRADES[0].id)
+    setSelectedTradeId(nextTrades[0].id)
     setResponse(null)
     setPreviousResponse(null)
     setRunError(null)

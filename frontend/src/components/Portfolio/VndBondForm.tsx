@@ -439,6 +439,7 @@ export function VndBondForm({ trade, onChange }: VndBondFormProps) {
                 }
                 className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
               >
+                <option value="VND">VND (베트남 휴일)</option>
                 <option value="TARGET">TARGET</option>
                 <option value="WeekendsOnly">WeekendsOnly</option>
                 <option value="US">US</option>

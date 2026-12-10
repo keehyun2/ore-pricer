@@ -1,3 +1,8 @@
+import {
+  addTenorToDate,
+  adjustWeekendDate,
+  getTodayBusinessDate,
+} from '../lib/finance'
 import type {
   MarketDataState,
   ScenarioShocks,
@@ -5,11 +10,18 @@ import type {
   ValuationSettings,
 } from '../types/ore'
 
-export const DEFAULT_VALUATION_SETTINGS: ValuationSettings = {
-  asofDate: '2026-05-28',
-  baseCurrency: 'VND',
-  curveGrid: '240,1M',
+export function createDefaultValuationSettings(
+  now: Date = new Date()
+): ValuationSettings {
+  return {
+    asofDate: getTodayBusinessDate(now),
+    baseCurrency: 'VND',
+    curveGrid: '240,1M',
+  }
 }
+
+export const DEFAULT_VALUATION_SETTINGS: ValuationSettings =
+  createDefaultValuationSettings()
 
 export const DEFAULT_SCENARIO_SHOCKS: ScenarioShocks = {
   fxSpotPct: 0,
@@ -18,43 +30,51 @@ export const DEFAULT_SCENARIO_SHOCKS: ScenarioShocks = {
   vndGovZeroBp: 0,
 }
 
-export const DEFAULT_TRADES: Trade[] = [
-  {
-    id: 'FX_Forward_2D',
-    tradeType: 'FxForward',
-    enabled: true,
-    counterparty: 'CPTY_A',
-    nettingSet: 'CPTY_A',
-    valueDate: '2026-05-30',
-    boughtCurrency: 'VND',
-    boughtAmount: 25_000_000_000,
-    soldCurrency: 'USD',
-    soldAmount: 1_000_000,
-  },
-  {
-    id: 'VGB_10Y_Fixed',
-    tradeType: 'Bond',
-    enabled: true,
-    counterparty: 'CPTY_A',
-    nettingSet: '',
-    issuerId: 'VND_GOV',
-    securityId: 'SECURITY_1',
-    referenceCurveId: 'VND-IN-USD',
-    settlementDays: 2,
-    calendar: 'TARGET',
-    issueDate: '2025-02-03',
-    startDate: '2025-02-03',
-    maturityDate: '2035-02-03',
-    payer: false,
-    currency: 'VND',
-    notional: 10_000_000,
-    couponRatePct: 5.0,
-    frequency: '1Y',
-    dayCounter: 'ACT/ACT',
-    paymentConvention: 'F',
-    scheduleRule: 'Forward',
-  },
-]
+export function createDefaultTrades(
+  asofDate: string = getTodayBusinessDate()
+): Trade[] {
+  return [
+    {
+      id: 'FX_Forward_3M',
+      tradeType: 'FxForward',
+      enabled: true,
+      counterparty: 'CPTY_A',
+      nettingSet: 'CPTY_A',
+      valueDate: adjustWeekendDate(addTenorToDate(asofDate, '3M'), 'following'),
+      boughtCurrency: 'VND',
+      boughtAmount: 25_000_000_000,
+      soldCurrency: 'USD',
+      soldAmount: 1_000_000,
+    },
+    {
+      id: 'VGB_10Y_Fixed',
+      tradeType: 'Bond',
+      enabled: true,
+      counterparty: 'CPTY_A',
+      nettingSet: '',
+      issuerId: 'VND_GOV',
+      securityId: 'SECURITY_1',
+      referenceCurveId: 'VND-IN-USD',
+      settlementDays: 2,
+      calendar: 'VND',
+      issueDate: '2025-02-03',
+      startDate: '2025-02-03',
+      maturityDate: '2035-02-03',
+      payer: false,
+      currency: 'VND',
+      notional: 10_000_000,
+      couponRatePct: 5.0,
+      frequency: '1Y',
+      dayCounter: 'ACT/ACT',
+      paymentConvention: 'F',
+      scheduleRule: 'Forward',
+    },
+  ]
+}
+
+export const DEFAULT_TRADES: Trade[] = createDefaultTrades(
+  DEFAULT_VALUATION_SETTINGS.asofDate
+)
 
 export const DEFAULT_MARKET_DATA: MarketDataState = {
   fxSpotUsdVnd: 25300,

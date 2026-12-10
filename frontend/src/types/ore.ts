@@ -25,7 +25,7 @@ export interface VndBondTrade {
   securityId: string
   referenceCurveId: BondCurveChoice
   settlementDays: number
-  calendar: 'TARGET' | 'WeekendsOnly' | 'US'
+  calendar: 'VND' | 'TARGET' | 'WeekendsOnly' | 'US'
   issueDate: string
   startDate: string
   maturityDate: string

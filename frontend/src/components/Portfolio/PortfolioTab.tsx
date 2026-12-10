@@ -1,5 +1,5 @@
 import { Plus } from 'lucide-react'
-import { addTenorToDate } from '../../lib/finance'
+import { addTenorToDate, adjustWeekendDate } from '../../lib/finance'
 import type { FxForwardTrade, Trade, VndBondTrade } from '../../types/ore'
 import { FxForwardForm } from './FxForwardForm'
 import { TradeList } from './TradeList'
@@ -49,7 +49,7 @@ export function PortfolioTab({
       enabled: true,
       counterparty: 'CPTY_A',
       nettingSet: 'CPTY_A',
-      valueDate: addTenorToDate(asofDate, '3M'),
+      valueDate: adjustWeekendDate(addTenorToDate(asofDate, '3M'), 'following'),
       boughtCurrency: 'VND',
       boughtAmount: Math.round(usdAmount * spotUsdVnd),
       soldCurrency: 'USD',
@@ -71,7 +71,7 @@ export function PortfolioTab({
       securityId: `VGB_${id}`,
       referenceCurveId: 'VND-IN-USD',
       settlementDays: 2,
-      calendar: 'TARGET',
+      calendar: 'VND',
       issueDate: asofDate,
       startDate: asofDate,
       maturityDate: addTenorToDate(asofDate, '10Y'),

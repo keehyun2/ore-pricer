@@ -1,4 +1,5 @@
 import { Activity, Loader2, Moon, Play, Settings, Sun } from 'lucide-react'
+import { getTodayBusinessDate } from '../lib/finance'
 import {
   FONT_SCALE_LABELS,
   type FontScale,
@@ -87,19 +88,34 @@ export function HeaderBar({
         </div>
 
         <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
-          <label className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800/80">
-            <span className="font-medium text-slate-500 dark:text-slate-400">
-              평가기준일
-            </span>
-            <input
-              type="date"
-              value={settings.asofDate}
-              onChange={(e) =>
-                onChangeSettings({ ...settings, asofDate: e.target.value })
+          <div className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800/80">
+            <label className="flex items-center gap-2">
+              <span className="font-medium text-slate-500 dark:text-slate-400">
+                평가기준일
+              </span>
+              <input
+                type="date"
+                value={settings.asofDate}
+                onChange={(e) =>
+                  onChangeSettings({ ...settings, asofDate: e.target.value })
+                }
+                className="bg-transparent font-mono text-xs font-semibold text-slate-800 focus:outline-none dark:text-slate-100"
+              />
+            </label>
+            <button
+              type="button"
+              onClick={() =>
+                onChangeSettings({
+                  ...settings,
+                  asofDate: getTodayBusinessDate(),
+                })
               }
-              className="bg-transparent font-mono text-xs font-semibold text-slate-800 focus:outline-none dark:text-slate-100"
-            />
-          </label>
+              title="오늘 영업일로 설정 (주말은 직전 금요일)"
+              className="rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[11px] font-semibold text-slate-600 transition hover:border-indigo-300 hover:text-indigo-700 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-indigo-500 dark:hover:text-indigo-300"
+            >
+              오늘
+            </button>
+          </div>
 
           <div className="flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs dark:border-slate-700 dark:bg-slate-800/80">
             <span className="px-2 font-medium text-slate-500 dark:text-slate-400">

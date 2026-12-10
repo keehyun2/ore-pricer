@@ -1,3 +1,4 @@
+import { VND_HOLIDAYS } from '../data/vndHolidays'
 import type {
   FxForwardTrade,
   MarketDataState,
@@ -46,6 +47,7 @@ function generateOreXml(settings: ValuationSettings): string {
     <Parameter name="marketConfigFile">todaysmarket.xml</Parameter>
     <Parameter name="pricingEnginesFile">pricingengine.xml</Parameter>
     <Parameter name="portfolioFile">portfolio.xml</Parameter>
+    <Parameter name="calendarAdjustment">cal.xml</Parameter>
     <Parameter name="observationModel">None</Parameter>
   </Setup>
   <Markets>
@@ -365,9 +367,9 @@ function generateConventionsXml(includeVndGovZero: boolean): string {
     <DayCounter>A365</DayCounter>
     <Compounding>Continuous</Compounding>
     <CompoundingFrequency>Daily</CompoundingFrequency>
-    <TenorCalendar>TARGET</TenorCalendar>
+    <TenorCalendar>VND</TenorCalendar>
     <SpotLag>2</SpotLag>
-    <SpotCalendar>TARGET</SpotCalendar>
+    <SpotCalendar>VND</SpotCalendar>
     <RollConvention>Following</RollConvention>
     <EOM>false</EOM>
   </Zero>`
@@ -398,7 +400,7 @@ function generateConventionsXml(includeVndGovZero: boolean): string {
     <SourceCurrency>USD</SourceCurrency>
     <TargetCurrency>VND</TargetCurrency>
     <PointsFactor>1</PointsFactor>
-    <AdvanceCalendar>US,WeekendsOnly</AdvanceCalendar>
+    <AdvanceCalendar>US,VND</AdvanceCalendar>
     <SpotRelative>true</SpotRelative>
   </FX>
   <OvernightIndex>
@@ -408,6 +410,20 @@ function generateConventionsXml(includeVndGovZero: boolean): string {
     <SettlementDays>0</SettlementDays>
   </OvernightIndex>${vndZeroConvention}
 </Conventions>
+`
+}
+
+function generateCalXml(): string {
+  const holidayLines = VND_HOLIDAYS.map((d) => `      <Date>${d}</Date>`).join('\n')
+  return `<?xml version="1.0" encoding="utf-8"?>
+<CalendarAdjustments>
+  <Calendar name="VND">
+    <AdditionalHolidays>
+${holidayLines}
+    </AdditionalHolidays>
+    <AdditionalBusinessDays/>
+  </Calendar>
+</CalendarAdjustments>
 `
 }
 
@@ -473,5 +489,6 @@ export function generateOreFiles(
     'todaysmarket.xml': generateTodaysMarketXml(needsVndGovZero),
     'conventions.xml': generateConventionsXml(needsVndGovZero),
     'pricingengine.xml': generatePricingEngineXml(),
+    'cal.xml': generateCalXml(),
   }
 }
