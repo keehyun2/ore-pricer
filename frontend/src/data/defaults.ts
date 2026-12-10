@@ -3,6 +3,7 @@ import {
   adjustWeekendDate,
   getTodayBusinessDate,
 } from '../lib/finance'
+import { VND_HOLIDAYS } from './vndHolidays'
 import type {
   MarketDataState,
   ScenarioShocks,
@@ -146,6 +147,7 @@ export const DEFAULT_MARKET_DATA: MarketDataState = {
     { tenor: '20Y', ratePct: 3.45 },
     { tenor: '30Y', ratePct: 3.55 },
   ],
+  vndHolidays: [...VND_HOLIDAYS],
 }
 
 export const PRODUCTION_API_URL = 'https://api.no-1.top/ore/api'

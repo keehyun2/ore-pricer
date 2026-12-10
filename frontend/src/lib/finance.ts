@@ -238,6 +238,54 @@ export function parseTabularQuotes(text: string): ParsedTabularQuote[] {
   return parsed
 }
 
+/**
+ * Parses clipboard text containing ISO dates (YYYY-MM-DD, YYYY/MM/DD, or YYYYMMDD)
+ * separated by newlines, tabs, commas, or spaces. Returns sorted, deduplicated YYYY-MM-DD strings.
+ */
+export function parseHolidayDates(text: string): string[] {
+  const tokens = text
+    .split(/[\r\n\t,;\s]+/)
+    .map((t) => t.trim())
+    .filter(Boolean)
+
+  const dates = new Set<string>()
+  for (const token of tokens) {
+    let yyyy: number
+    let mm: number
+    let dd: number
+
+    const sepMatch = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/.exec(token)
+    const compactMatch = /^(\d{4})(\d{2})(\d{2})$/.exec(token)
+
+    if (sepMatch) {
+      yyyy = Number(sepMatch[1])
+      mm = Number(sepMatch[2])
+      dd = Number(sepMatch[3])
+    } else if (compactMatch) {
+      yyyy = Number(compactMatch[1])
+      mm = Number(compactMatch[2])
+      dd = Number(compactMatch[3])
+    } else {
+      continue
+    }
+
+    if (mm < 1 || mm > 12 || dd < 1 || dd > 31) continue
+    const d = new Date(Date.UTC(yyyy, mm - 1, dd))
+    if (
+      d.getUTCFullYear() !== yyyy ||
+      d.getUTCMonth() !== mm - 1 ||
+      d.getUTCDate() !== dd
+    ) {
+      continue
+    }
+    dates.add(
+      `${String(yyyy).padStart(4, '0')}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`
+    )
+  }
+
+  return Array.from(dates).sort()
+}
+
 export function exportToCsv(
   filename: string,
   headers: string[],

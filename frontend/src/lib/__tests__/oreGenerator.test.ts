@@ -161,4 +161,35 @@ describe('generateOreFiles', () => {
       '<CounterParty>CPTY_&quot;A&quot;</CounterParty>'
     )
   })
+
+  it('starts default VND holidays from 2024 and reflects custom edited holidays in cal.xml', () => {
+    expect(DEFAULT_MARKET_DATA.vndHolidays.every((d) => d >= '2024-01-01')).toBe(
+      true
+    )
+
+    const customFiles = generateOreFiles(
+      FIXED_TRADES,
+      {
+        ...DEFAULT_MARKET_DATA,
+        vndHolidays: ['2026-09-02', '2026-01-01', '2026-01-01'],
+      },
+      FIXED_SETTINGS,
+      DEFAULT_SCENARIO_SHOCKS
+    )
+    expect(customFiles['cal.xml']).toContain('<Date>2026-01-01</Date>')
+    expect(customFiles['cal.xml']).toContain('<Date>2026-09-02</Date>')
+    expect(customFiles['cal.xml']).not.toContain('<Date>2024-01-01</Date>')
+    expect(
+      customFiles['cal.xml'].indexOf('2026-01-01') <
+        customFiles['cal.xml'].indexOf('2026-09-02')
+    ).toBe(true)
+
+    const emptyHolidayFiles = generateOreFiles(
+      FIXED_TRADES,
+      { ...DEFAULT_MARKET_DATA, vndHolidays: [] },
+      FIXED_SETTINGS,
+      DEFAULT_SCENARIO_SHOCKS
+    )
+    expect(emptyHolidayFiles['cal.xml']).toContain('<AdditionalHolidays/>')
+  })
 })

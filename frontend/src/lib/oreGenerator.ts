@@ -1,4 +1,3 @@
-import { VND_HOLIDAYS } from '../data/vndHolidays'
 import type {
   FxForwardTrade,
   MarketDataState,
@@ -413,14 +412,26 @@ function generateConventionsXml(includeVndGovZero: boolean): string {
 `
 }
 
-function generateCalXml(): string {
-  const holidayLines = VND_HOLIDAYS.map((d) => `      <Date>${d}</Date>`).join('\n')
+function generateCalXml(holidays: readonly string[]): string {
+  const validDates = Array.from(
+    new Set(
+      holidays
+        .map((d) => d.trim())
+        .filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d))
+    )
+  ).sort()
+
+  const additionalHolidaysXml =
+    validDates.length > 0
+      ? `    <AdditionalHolidays>\n${validDates
+          .map((d) => `      <Date>${d}</Date>`)
+          .join('\n')}\n    </AdditionalHolidays>`
+      : '    <AdditionalHolidays/>'
+
   return `<?xml version="1.0" encoding="utf-8"?>
 <CalendarAdjustments>
   <Calendar name="VND">
-    <AdditionalHolidays>
-${holidayLines}
-    </AdditionalHolidays>
+${additionalHolidaysXml}
     <AdditionalBusinessDays/>
   </Calendar>
 </CalendarAdjustments>
@@ -489,6 +500,6 @@ export function generateOreFiles(
     'todaysmarket.xml': generateTodaysMarketXml(needsVndGovZero),
     'conventions.xml': generateConventionsXml(needsVndGovZero),
     'pricingengine.xml': generatePricingEngineXml(),
-    'cal.xml': generateCalXml(),
+    'cal.xml': generateCalXml(market.vndHolidays),
   }
 }

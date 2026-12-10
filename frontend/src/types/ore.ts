@@ -57,6 +57,7 @@ export interface MarketDataState {
   usdSofrDeposit1D: number
   usdSofrOis: RateQuote[]
   vndGovZero: RateQuote[]
+  vndHolidays: string[] // YYYY-MM-DD
 }
 
 export interface ScenarioShocks {

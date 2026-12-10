@@ -5,6 +5,7 @@ import {
   computeBondAnalytics,
   computeZeroRatePct,
   getTodayBusinessDate,
+  parseHolidayDates,
   parseTabularQuotes,
 } from '../finance'
 import type { V2CashflowRow, V2NPVRow } from '../../types/ore'
@@ -88,5 +89,15 @@ describe('finance helpers', () => {
     expect(getTodayBusinessDate(new Date(2026, 11, 10, 12, 0, 0))).toBe('2026-12-10') // Thu
     expect(getTodayBusinessDate(new Date(2026, 11, 12, 9, 0, 0))).toBe('2026-12-11') // Sat -> Fri
     expect(getTodayBusinessDate(new Date(2026, 11, 13, 23, 30, 0))).toBe('2026-12-11') // Sun -> Fri
+  })
+
+  it('parses holiday dates in multiple formats, deduplicates, and sorts them', () => {
+    const raw =
+      'Date\n2026/05/01\n2026-01-01, 20260430\n2026-01-01\n2026-02-30\ninvalid'
+    expect(parseHolidayDates(raw)).toEqual([
+      '2026-01-01',
+      '2026-04-30',
+      '2026-05-01',
+    ])
   })
 })
