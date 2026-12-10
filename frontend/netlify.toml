@@ -6,7 +6,6 @@
   NODE_VERSION = "20"
   VITE_API_BASE_URL = "https://api.no-1.top/ore/api"
 
-# Handle SPA routing - serve index.html for all routes
 [[redirects]]
   from = "/*"
   to = "/index.html"
